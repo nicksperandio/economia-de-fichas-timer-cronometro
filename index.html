@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E6FA3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Caminho da Conquista">
+<meta name="description" content="Sistema terapêutico digital de previsibilidade, rotina e economia de fichas.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E6FA3'/%3E%3Cpath d='M12 46 L32 18 L52 46 Z' fill='%23B5D56A'/%3E%3Ccircle cx='32' cy='24' r='6' fill='%23FBBC2E'/%3E%3C/svg%3E">
+<title>Caminho da Conquista — Sistema Terapêutico Digital</title>
+<style>
+:root{
+  --azul:#0E6FA3;
+  --rosa:#D81B60;
+  --amarelo:#FBBC2E;
+  --verde:#B5D56A;
+
+  --azul-esc:#0A4D72;
+  --azul-nevoa:#E7F2F8;
+  --verde-esc:#5D8A20;
+  --rosa-nevoa:#FCE9F0;
+  --amarelo-nevoa:#FFF6DF;
+
+  --tinta:#12303F;
+  --tinta-2:#5A7484;
+  --papel:#F6FAFC;
+  --branco:#FFFFFF;
+  --linha:#DBE7EE;
+
+  --r-sm:12px; --r-md:18px; --r-lg:26px; --r-xl:34px;
+  --sombra:0 6px 24px rgba(10,77,114,.10);
+  --sombra-alta:0 18px 50px rgba(10,77,114,.20);
+
+  --fonte:"Nunito","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --fonte-num:ui-monospace,"SF Mono","Cascadia Mono","Consolas",monospace;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:var(--fonte);
+  color:var(--tinta);
+  background:var(--papel);
+  -webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rosa);outline-offset:2px;border-radius:6px}
+img{max-width:100%}
+
+/* ---------- botões ---------- */
+.btn{
+  border:none;border-radius:var(--r-sm);
+  padding:11px 16px;cursor:pointer;font-weight:800;
+  display:inline-flex;align-items:center;gap:7px;justify-content:center;
+  min-height:44px;line-height:1.1;
+  transition:transform .12s ease, filter .12s ease, background .12s ease;
+}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.4;cursor:not-allowed;filter:none;transform:none}
+.btn-azul{background:var(--azul);color:#fff}
+.btn-rosa{background:var(--rosa);color:#fff}
+.btn-verde{background:var(--verde);color:#2C4A05}
+.btn-amarelo{background:var(--amarelo);color:#4A3600}
+.btn-calmo{background:var(--azul-nevoa);color:var(--azul-esc)}
+.btn-fant{background:transparent;color:var(--tinta-2);border:2px solid var(--linha)}
+.btn-perigo{background:var(--rosa-nevoa);color:#9A0F42}
+.btn-p{padding:7px 11px;min-height:36px;font-size:.86rem;border-radius:10px}
+.btn-bloco{width:100%}
+
+/* ---------- estrutura ---------- */
+.app{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
+
+.cabecalho{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--branco);border-radius:var(--r-lg);
+  padding:14px 18px;box-shadow:var(--sombra);
+}
+.marca{display:flex;align-items:center;gap:12px;flex:1;min-width:220px}
+.marca-simbolo{
+  width:52px;height:52px;border-radius:16px;flex:none;
+  background:linear-gradient(140deg,var(--verde),var(--amarelo));
+  display:grid;place-items:center;font-size:27px;
+}
+.marca h1{margin:0;font-size:1.3rem;color:var(--azul-esc);letter-spacing:-.4px}
+.marca p{margin:1px 0 0;font-size:.8rem;color:var(--tinta-2)}
+.cabecalho-acoes{display:flex;gap:8px;flex-wrap:wrap}
+
+.seletor-perfil{
+  display:flex;align-items:center;gap:8px;background:var(--azul-nevoa);
+  border-radius:14px;padding:6px 8px 6px 12px;
+}
+.seletor-perfil span{font-size:.74rem;font-weight:800;color:var(--azul-esc);text-transform:uppercase;letter-spacing:.6px}
+.seletor-perfil select{
+  border:none;background:var(--branco);border-radius:10px;
+  padding:9px 10px;font-weight:800;color:var(--azul-esc);min-height:40px;max-width:190px;
+}
+
+/* ---------- abas ---------- */
+.abas{
+  display:flex;gap:6px;margin:16px 0;overflow-x:auto;padding-bottom:4px;
+  scrollbar-width:none;
+}
+.abas::-webkit-scrollbar{display:none}
+.aba{
+  border:none;background:transparent;color:var(--tinta-2);
+  padding:11px 15px;border-radius:999px;font-weight:800;cursor:pointer;
+  white-space:nowrap;min-height:44px;
+}
+.aba[aria-selected="true"]{background:var(--azul);color:#fff}
+.aba:hover:not([aria-selected="true"]){background:var(--azul-nevoa);color:var(--azul-esc)}
+
+.painel[hidden]{display:none}
+
+.cartao{
+  background:var(--branco);border-radius:var(--r-lg);
+  box-shadow:var(--sombra);padding:20px;margin-bottom:16px;
+}
+.cartao-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.cartao-topo h2{margin:0;font-size:1.08rem;color:var(--azul-esc)}
+.cartao-topo h3{margin:0;font-size:1rem;color:var(--azul-esc)}
+.dica{color:var(--tinta-2);font-size:.88rem;line-height:1.5;margin:0}
+
+.colunas{display:grid;gap:16px}
+@media(min-width:960px){.colunas-2{grid-template-columns:1fr 1fr}}
+
+/* ---------- quadro agora/depois ---------- */
+.quadro{display:grid;gap:14px}
+@media(min-width:760px){.quadro{grid-template-columns:1fr 1fr}}
+
+.momento{
+  border:3px solid var(--linha);border-radius:var(--r-lg);
+  padding:16px;text-align:center;background:var(--papel);
+  display:flex;flex-direction:column;gap:10px;
+}
+.momento-agora{border-color:var(--verde);background:#F7FBEF}
+.momento-depois{border-color:var(--azul);background:var(--azul-nevoa)}
+.momento-etiqueta{
+  align-self:center;padding:7px 20px;border-radius:999px;
+  font-weight:900;letter-spacing:1.4px;font-size:.8rem;
+}
+.momento-agora .momento-etiqueta{background:var(--verde);color:#2C4A05}
+.momento-depois .momento-etiqueta{background:var(--azul);color:#fff}
+
+.slot{display:grid;place-items:center;gap:6px;min-height:150px;padding:6px}
+.slot-figura{
+  width:104px;height:104px;border-radius:22px;object-fit:cover;
+  background:var(--branco);display:grid;place-items:center;font-size:58px;
+  box-shadow:var(--sombra);
+}
+.slot-titulo{font-size:1.15rem;font-weight:900;line-height:1.2}
+.slot-desc{font-size:.86rem;color:var(--tinta-2);max-width:34ch}
+.slot-vazio{color:var(--tinta-2);font-size:.9rem;padding:26px 10px;line-height:1.5}
+.depois-travado{opacity:.45;filter:grayscale(.7)}
+.cadeado{font-size:.78rem;font-weight:800;color:var(--azul-esc)}
+
+/* ---------- cartela de fichas (elemento assinatura) ---------- */
+.cartela{
+  background:linear-gradient(160deg,var(--amarelo-nevoa),#FFFDF7);
+  border:3px solid var(--amarelo);border-radius:var(--r-lg);
+  padding:18px 16px;text-align:center;
+}
+.cartela-titulo{
+  font-size:.76rem;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;
+  color:#7A5A00;margin-bottom:14px;
+}
+.fichas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.ficha{
+  width:56px;height:56px;border-radius:50%;
+  border:3px dashed #E2C77A;background:rgba(255,255,255,.72);
+  display:grid;place-items:center;font-size:26px;color:transparent;
+  transition:transform .18s ease, background .18s ease, border-color .18s ease;
+}
+.ficha-cheia{
+  border-style:solid;border-color:var(--verde-esc);
+  background:var(--verde);color:#2C4A05;
+  box-shadow:0 4px 0 rgba(93,138,32,.35);
+}
+.ficha-nova{animation:carimbo .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes carimbo{
+  0%{transform:scale(1.9) rotate(-14deg);opacity:.2}
+  60%{transform:scale(.92) rotate(3deg);opacity:1}
+  100%{transform:scale(1) rotate(0)}
+}
+.cartela-status{margin-top:14px;font-weight:800;color:var(--azul-esc)}
+.cartela-saldo{
+  display:inline-flex;align-items:center;gap:6px;margin-top:8px;
+  background:var(--branco);border-radius:999px;padding:6px 14px;
+  font-weight:900;color:var(--azul-esc);box-shadow:var(--sombra);
+}
+
+.recado{
+  margin-top:12px;background:var(--branco);border:2px solid var(--linha);
+  border-radius:var(--r-md);padding:12px 14px;font-weight:800;color:var(--tinta);
+}
+
+.acoes-quadro{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+
+/* ---------- temporizador ---------- */
+.timer{
+  display:grid;place-items:center;gap:10px;text-align:center;
+}
+.timer-anel{
+  --pct:0;
+  width:150px;height:150px;border-radius:50%;
+  background:conic-gradient(var(--azul) calc(var(--pct)*1%), var(--azul-nevoa) 0);
+  display:grid;place-items:center;position:relative;
+}
+.timer-anel::after{
+  content:"";position:absolute;inset:14px;border-radius:50%;background:var(--branco);
+}
+.timer-valor{
+  position:relative;z-index:1;font-family:var(--fonte-num);
+  font-size:2rem;font-weight:800;color:var(--azul-esc);letter-spacing:-1px;
+}
+.timer-linha{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:flex-end}
+.timer-campo{display:grid;gap:5px;text-align:center}
+.timer-campo span{font-size:.72rem;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:var(--tinta-2)}
+.timer-campo input{
+  width:86px;border:2px solid var(--linha);border-radius:10px;padding:10px;
+  text-align:center;font-weight:900;font-family:var(--fonte-num);font-size:1.1rem;min-height:46px;
+}
+.timer-campo select{
+  border:2px solid var(--linha);border-radius:10px;padding:10px;min-height:46px;
+  font-weight:800;background:var(--branco);max-width:210px;
+}
+.timer-modos{
+  display:inline-flex;background:var(--azul-nevoa);border-radius:14px;padding:4px;gap:4px;
+}
+.timer-modos button{
+  border:none;background:transparent;color:var(--azul-esc);font-weight:800;
+  padding:10px 16px;border-radius:11px;cursor:pointer;min-height:44px;
+}
+.timer-modos button[aria-pressed="true"]{background:var(--azul);color:#fff}
+.atalhos{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.atalho{
+  border:2px solid var(--linha);background:var(--branco);color:var(--tinta-2);
+  border-radius:999px;padding:7px 13px;font-weight:800;font-size:.83rem;cursor:pointer;min-height:38px;
+}
+.atalho:hover{border-color:var(--azul);color:var(--azul-esc)}
+.timer-anel-livre{background:conic-gradient(var(--verde) calc(var(--pct)*1%), var(--azul-nevoa) 0) !important}
+
+/* ---------- grades de itens ---------- */
+.grade{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+.item{
+  border:2px solid var(--linha);border-radius:var(--r-md);
+  background:var(--branco);padding:12px;display:flex;flex-direction:column;gap:8px;
+  transition:border-color .15s ease, transform .15s ease;
+}
+.item:hover{border-color:var(--azul);transform:translateY(-2px)}
+.item-figura{
+  width:100%;aspect-ratio:1/1;border-radius:var(--r-sm);object-fit:cover;
+  background:var(--azul-nevoa);display:grid;place-items:center;font-size:46px;
+}
+.item-nome{font-weight:900;line-height:1.2;font-size:.96rem}
+.item-desc{font-size:.79rem;color:var(--tinta-2);line-height:1.35}
+.etiquetas{display:flex;gap:5px;flex-wrap:wrap}
+.etiqueta{
+  background:var(--azul-nevoa);color:var(--azul-esc);
+  border-radius:999px;padding:3px 9px;font-size:.7rem;font-weight:800;
+}
+.etiqueta-reforcador{background:var(--rosa-nevoa);color:#9A0F42}
+.etiqueta-custo{background:var(--amarelo);color:#4A3600}
+.item-acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.item-acoes .btn{flex:1;min-width:60px}
+
+.barra-ferramentas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.barra-ferramentas input,.barra-ferramentas select{
+  flex:1;min-width:150px;border:2px solid var(--linha);
+  border-radius:var(--r-sm);padding:11px;min-height:44px;background:var(--branco);
+}
+
+.vazio{
+  border:3px dashed var(--linha);border-radius:var(--r-md);
+  padding:30px 20px;text-align:center;color:var(--tinta-2);line-height:1.55;
+}
+.vazio strong{display:block;color:var(--tinta);margin-bottom:6px;font-size:1rem}
+
+/* ---------- formulários ---------- */
+.campos{display:grid;gap:12px}
+@media(min-width:600px){.campos-2{grid-template-columns:1fr 1fr}}
+.campo{display:grid;gap:6px}
+.campo>span{font-weight:800;font-size:.85rem;color:var(--tinta-2)}
+.campo input,.campo select,.campo textarea{
+  border:2px solid var(--linha);border-radius:var(--r-sm);
+  padding:11px;width:100%;background:var(--branco);min-height:44px;
+}
+.campo textarea{min-height:80px;resize:vertical}
+.campo-caixa{
+  display:flex;align-items:center;gap:10px;background:var(--papel);
+  border:2px solid var(--linha);border-radius:var(--r-sm);padding:12px;font-weight:700;
+}
+.campo-caixa input{width:20px;height:20px;accent-color:var(--azul);flex:none}
+.pre-visual{
+  width:74px;height:74px;border-radius:16px;background:var(--azul-nevoa);
+  display:grid;place-items:center;font-size:38px;object-fit:cover;
+}
+
+/* ---------- registro ---------- */
+.resumo{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:16px}
+.resumo-item{background:var(--azul-nevoa);border-radius:var(--r-md);padding:14px}
+.resumo-num{font-size:1.7rem;font-weight:900;color:var(--azul-esc);font-family:var(--fonte-num)}
+.resumo-rot{font-size:.76rem;font-weight:800;color:var(--tinta-2);text-transform:uppercase;letter-spacing:.5px}
+
+.linha-tempo{display:grid;gap:8px;max-height:440px;overflow:auto}
+.evento{
+  display:flex;gap:11px;align-items:flex-start;
+  border-left:4px solid var(--linha);padding:9px 12px;background:var(--papel);border-radius:0 12px 12px 0;
+}
+.evento-ficha{border-left-color:var(--verde)}
+.evento-troca{border-left-color:var(--rosa)}
+.evento-tarefa{border-left-color:var(--azul)}
+.evento-alvo{border-left-color:var(--amarelo)}
+.evento-desfeita{border-left-color:var(--tinta-2)}
+.evento-sessao{border-left-color:var(--azul-esc)}
+.evento-hora{font-family:var(--fonte-num);font-size:.76rem;color:var(--tinta-2);flex:none;padding-top:2px}
+.evento-txt{font-size:.88rem;line-height:1.4}
+.evento-txt strong{display:block}
+
+/* ---------- modo criança ---------- */
+.crianca{
+  position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#EEF8FD,#FFFFFF 60%);
+  display:flex;flex-direction:column;padding:16px;gap:14px;overflow:auto;
+}
+.crianca[hidden]{display:none}
+.crianca-topo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.crianca-nome{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.2rem;color:var(--azul-esc)}
+.crianca-avatar{
+  width:46px;height:46px;border-radius:14px;background:var(--verde);
+  display:grid;place-items:center;font-size:26px;
+}
+.crianca-corpo{
+  flex:1;display:grid;gap:16px;align-content:start;
+  max-width:1100px;width:100%;margin:0 auto;
+}
+.crianca .momento{padding:20px}
+.crianca .slot-figura{width:150px;height:150px;font-size:84px}
+.crianca .slot-titulo{font-size:1.7rem}
+.crianca .momento-etiqueta{font-size:1rem;padding:9px 26px}
+.crianca .ficha{width:66px;height:66px;font-size:32px}
+.crianca .recado{font-size:1.15rem;text-align:center}
+.crianca .btn{font-size:1.05rem;padding:15px 22px;min-height:56px}
+@media(min-width:900px){
+  .crianca .quadro{grid-template-columns:1fr 1fr}
+  .crianca .slot-figura{width:180px;height:180px;font-size:100px}
+}
+
+.festa{
+  position:fixed;inset:0;z-index:120;display:grid;place-items:center;
+  background:rgba(10,77,114,.55);padding:20px;text-align:center;
+}
+.festa[hidden]{display:none}
+.festa-caixa{
+  background:var(--branco);border-radius:var(--r-xl);padding:34px 28px;
+  max-width:440px;box-shadow:var(--sombra-alta);animation:sobe .35s ease;
+}
+@keyframes sobe{from{transform:translateY(22px) scale(.95);opacity:0}to{transform:none;opacity:1}}
+.festa-emoji{font-size:82px;line-height:1}
+.festa-caixa h2{margin:12px 0 6px;color:var(--azul-esc);font-size:1.6rem}
+.festa-caixa p{margin:0 0 20px;color:var(--tinta-2);line-height:1.5}
+
+/* ---------- ilustrações ---------- */
+.picto{display:block;width:100%;height:100%}
+.picker{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));
+  gap:8px;max-height:230px;overflow:auto;padding:4px;
+  border:2px solid var(--linha);border-radius:var(--r-md);background:var(--papel);
+}
+.picker button{
+  border:2px solid transparent;border-radius:14px;background:var(--branco);
+  padding:5px;cursor:pointer;aspect-ratio:1/1;
+}
+.picker button:hover{border-color:var(--azul)}
+.picker button[aria-pressed="true"]{border-color:var(--rosa);background:var(--rosa-nevoa)}
+.picker-grupo{
+  grid-column:1/-1;font-size:.7rem;font-weight:900;letter-spacing:1px;
+  text-transform:uppercase;color:var(--tinta-2);padding:8px 4px 2px;
+}
+
+/* ---------- sequência de passos ---------- */
+.modo-quadro{display:inline-flex;background:var(--azul-nevoa);border-radius:14px;padding:4px;gap:4px}
+.modo-quadro button{
+  border:none;background:transparent;color:var(--azul-esc);font-weight:800;
+  padding:9px 14px;border-radius:11px;cursor:pointer;min-height:42px;font-size:.9rem;
+}
+.modo-quadro button[aria-pressed="true"]{background:var(--azul);color:#fff}
+.passos{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
+.passo{
+  flex:0 0 132px;border:3px solid var(--linha);border-radius:var(--r-md);
+  background:var(--branco);padding:10px;text-align:center;position:relative;cursor:pointer;
+  display:flex;flex-direction:column;gap:6px;align-items:center;
+}
+.passo-figura{width:74px;height:74px;border-radius:16px;background:var(--azul-nevoa);display:grid;place-items:center;font-size:38px;overflow:hidden}
+.passo-nome{font-weight:800;font-size:.86rem;line-height:1.2}
+.passo-num{
+  position:absolute;top:-10px;left:-10px;width:30px;height:30px;border-radius:50%;
+  background:var(--azul);color:#fff;display:grid;place-items:center;font-weight:900;font-size:.85rem;
+}
+.passo-feito{border-color:var(--verde);background:#F7FBEF}
+.passo-feito .passo-figura{opacity:.35}
+.passo-feito::after{
+  content:"✓";position:absolute;inset:0;display:grid;place-items:center;
+  font-size:56px;color:var(--verde-esc);font-weight:900;pointer-events:none;
+}
+.passo-atual{border-color:var(--rosa);box-shadow:0 0 0 6px rgba(216,27,96,.12)}
+.crianca .passo{flex:0 0 168px}
+.crianca .passo-figura{width:110px;height:110px;font-size:58px}
+.crianca .passo-nome{font-size:1.05rem}
+
+/* ---------- gráfico ---------- */
+.grafico{width:100%;overflow-x:auto;margin-bottom:16px}
+.grafico svg{display:block;min-width:460px}
+.legenda{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:.82rem;font-weight:800;color:var(--tinta-2);margin-top:6px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+.legenda i{width:14px;height:14px;border-radius:4px;display:inline-block}
+
+/* ---------- comemoração ---------- */
+.festa-ceu{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.confete{position:absolute;top:-40px;width:12px;height:18px;border-radius:3px;opacity:0}
+@keyframes cair{
+  0%{transform:translateY(-60px) rotate(0deg);opacity:1}
+  100%{transform:translateY(112vh) rotate(760deg);opacity:.95}
+}
+.balao{position:absolute;bottom:-190px;width:76px;opacity:0}
+@keyframes subir{
+  0%{transform:translateY(0) rotate(-5deg);opacity:0}
+  12%{opacity:1}
+  100%{transform:translateY(-118vh) rotate(6deg);opacity:1}
+}
+.festa-caixa{position:relative;z-index:2}
+.festa-figura{width:120px;height:120px;margin:0 auto;display:grid;place-items:center;font-size:82px}
+.festa-caixa h2{
+  margin:12px 0 6px;color:var(--azul-esc);
+  font-size:clamp(2rem,8vw,3.4rem);line-height:1.05;letter-spacing:-1px;
+}
+
+/* ---------- acessibilidade ---------- */
+body.fonte-grande{font-size:117%}
+body.fonte-grande .crianca .slot-titulo{font-size:2.1rem}
+body.contraste{--papel:#FFFFFF;--tinta:#000000;--tinta-2:#1B2A33;--linha:#000000;--azul-nevoa:#FFFFFF;--sombra:0 0 0 2px #000000}
+body.contraste .cartao,body.contraste .momento,body.contraste .cartela,body.contraste .item,body.contraste .passo{border:3px solid #000}
+body.contraste .btn{outline:2px solid #000;outline-offset:-2px}
+body.contraste .dica,body.contraste .item-desc{color:#1B2A33}
+
+/* ---------- folha para imprimir ---------- */
+.folha{display:none}
+.folha-titulo{font-size:1.4rem;font-weight:900;color:#0E6FA3;margin:0 0 4px}
+.folha-sub{color:#5A7484;margin:0 0 18px;font-size:.9rem}
+.folha-blocos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.folha-bloco{border:3px solid #0E6FA3;border-radius:18px;padding:14px;text-align:center;min-height:210px}
+.folha-bloco h4{margin:0 0 10px;font-size:.9rem;letter-spacing:1.4px}
+.folha-figura{width:110px;height:110px;margin:0 auto;display:grid;place-items:center;font-size:64px}
+.folha-fichas{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:10px}
+.folha-ficha{width:62px;height:62px;border-radius:50%;border:3px dashed #B08A2A}
+.folha-rodape{margin-top:22px;font-size:.78rem;color:#5A7484;text-align:center}
+
+
+dialog{
+  border:none;border-radius:var(--r-lg);padding:0;
+  width:min(560px,94vw);box-shadow:var(--sombra-alta);color:var(--tinta);
+}
+dialog::backdrop{background:rgba(10,48,63,.5)}
+.modal{padding:22px}
+.modal h3{margin:0 0 4px;color:var(--azul-esc);font-size:1.15rem}
+.modal>.dica{margin-bottom:16px}
+.modal-acoes{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
+.modal-acoes .btn{flex:1;min-width:120px}
+@media(min-width:520px){.modal-acoes .btn{flex:0 1 auto}}
+
+.aviso{
+  background:var(--azul-nevoa);border-radius:var(--r-md);
+  padding:13px 15px;font-size:.85rem;line-height:1.5;color:var(--azul-esc);
+}
+.aviso-atencao{background:var(--rosa-nevoa);color:#9A0F42}
+
+.torrada{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(12px);
+  background:var(--tinta);color:#fff;padding:13px 20px;border-radius:999px;
+  font-weight:800;box-shadow:var(--sombra-alta);z-index:200;
+  opacity:0;pointer-events:none;transition:.22s ease;max-width:92vw;text-align:center;
+}
+.torrada-visivel{opacity:1;transform:translateX(-50%)}
+
+.rodape{
+  text-align:center;color:var(--tinta-2);font-size:.82rem;
+  line-height:1.6;padding:22px 10px 0;
+}
+.rodape strong{color:var(--azul-esc)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+
+@media print{
+  body{background:#fff}
+  .abas,.cabecalho-acoes,.acoes-quadro,.aba,.torrada,.rodape,.crianca-topo,.festa{display:none !important}
+  .cartao{box-shadow:none;border:1px solid var(--linha);break-inside:avoid}
+  .crianca{position:static;padding:0}
+  body.imprimindo-folha .app,body.imprimindo-folha .crianca{display:none !important}
+  body.imprimindo-folha .folha{display:block !important}
+  .folha-bloco,.folha-blocos{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="areaTerapeuta">
+  <header class="cabecalho">
+    <div class="marca">
+      <div class="marca-simbolo" aria-hidden="true">🏔️</div>
+      <div>
+        <h1>Caminho da Conquista</h1>
+        <p>Previsibilidade, rotina e economia de fichas</p>
+      </div>
+    </div>
+    <div class="seletor-perfil">
+      <span>Criança</span>
+      <select id="selPerfil" aria-label="Criança em atendimento"></select>
+    </div>
+    <div class="cabecalho-acoes">
+      <button class="btn btn-calmo" id="btnNovoPerfil">+ Criança</button>
+      <button class="btn btn-azul" id="btnModoCrianca">▶ Abrir modo criança</button>
+    </div>
+  </header>
+
+  <nav class="abas" role="tablist" aria-label="Seções">
+    <button class="aba" role="tab" aria-selected="true" data-aba="quadro">Quadro</button>
+    <button class="aba" role="tab" aria-selected="false" data-aba="album">Álbum de ações</button>
+    <button class="aba" role="tab" aria-selected="false" data-aba="cardapio">Cardápio de trocas</button>
+    <button class="aba" role="tab" aria-selected="false" data-aba="registro">Registro</button>
+    <button class="aba" role="tab" aria-selected="false" data-aba="ajustes">Ajustes</button>
+  </nav>
+
+  <!-- QUADRO -->
+  <section class="painel" id="painelQuadro" role="tabpanel">
+    <div class="cartao">
+      <div class="cartao-topo">
+        <h2>Quadro visual</h2>
+        <div class="modo-quadro" role="group" aria-label="Formato do quadro">
+          <button type="button" data-modo-quadro="agoraDepois" aria-pressed="true">Agora e depois</button>
+          <button type="button" data-modo-quadro="sequencia" aria-pressed="false">Sequência de passos</button>
+        </div>
+      </div>
+
+      <div id="areaAgoraDepois">
+        <div class="quadro" id="quadroTerapeuta"></div>
+      </div>
+
+      <div id="areaSequencia" hidden>
+        <p class="dica" style="margin-bottom:10px">Monte a análise de tarefa passo a passo. A criança marca cada passo concluído e, ao terminar a sequência, ganha uma ficha automaticamente.</p>
+        <div class="passos" id="passosTerapeuta"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+          <button class="btn btn-calmo btn-p" id="btnAddPasso">+ Adicionar passo</button>
+          <button class="btn btn-fant btn-p" id="btnReiniciarPassos">↺ Reiniciar passos</button>
+          <button class="btn btn-perigo btn-p" id="btnLimparPassos">Remover todos</button>
+        </div>
+      </div>
+
+      <div class="cartela" id="cartelaTerapeuta" style="margin-top:14px"></div>
+      <div class="recado" id="recadoTerapeuta"></div>
+      <div class="acoes-quadro">
+        <button class="btn btn-verde" id="btnFicha">⭐ Dar uma ficha</button>
+        <button class="btn btn-fant" id="btnTirarFicha">↶ Desfazer ficha</button>
+        <button class="btn btn-rosa" id="btnTrocar">🎁 Trocar fichas</button>
+        <button class="btn btn-amarelo" id="btnRegistrarAlvo">⚠ Registrar recusa</button>
+        <button class="btn btn-calmo" id="btnNovaSessao">↻ Nova sessão</button>
+      </div>
+    </div>
+
+    <div class="cartao">
+      <div class="cartao-topo"><h3>Temporizador e cronômetro</h3></div>
+      <p class="dica">O <b>temporizador</b> conta para trás e serve para esperas e transições. O <b>cronômetro</b> conta para frente e serve para medir quanto tempo a criança se manteve na atividade. Deixe minutos e segundos em zero no cronômetro para contar sem limite.</p>
+      <div class="timer" style="margin-top:14px">
+        <div class="timer-modos" role="group" aria-label="Modo de contagem">
+          <button type="button" data-modo-timer="regressivo" aria-pressed="true">⏳ Temporizador</button>
+          <button type="button" data-modo-timer="progressivo" aria-pressed="false">⏱ Cronômetro</button>
+        </div>
+
+        <div class="timer-anel" id="anelTimer"><span class="timer-valor" id="valorTimer">05:00</span></div>
+
+        <div class="timer-linha">
+          <label class="timer-campo"><span>Minutos</span><input type="number" id="minutosTimer" min="0" max="99" value="5" aria-label="Minutos"></label>
+          <label class="timer-campo"><span>Segundos</span><input type="number" id="segundosTimer" min="0" max="59" value="0" aria-label="Segundos"></label>
+        </div>
+
+        <div class="atalhos">
+          <button type="button" class="atalho" data-atalho="10">10s</button>
+          <button type="button" class="atalho" data-atalho="30">30s</button>
+          <button type="button" class="atalho" data-atalho="60">1min</button>
+          <button type="button" class="atalho" data-atalho="120">2min</button>
+          <button type="button" class="atalho" data-atalho="300">5min</button>
+          <button type="button" class="atalho" data-atalho="600">10min</button>
+        </div>
+
+        <div class="timer-linha">
+          <label class="timer-campo"><span>Toque final</span><select id="selToque"></select></label>
+          <button class="btn btn-fant" id="btnOuvirToque" type="button">🔊 Ouvir</button>
+        </div>
+
+        <div class="timer-linha">
+          <button class="btn btn-azul" id="btnIniciarTimer">▶ Iniciar</button>
+          <button class="btn btn-amarelo" id="btnPausarTimer">⏸ Pausar</button>
+          <button class="btn btn-fant" id="btnZerarTimer">↺ Zerar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÁLBUM -->
+  <section class="painel" id="painelAlbum" role="tabpanel" hidden>
+    <div class="cartao">
+      <div class="cartao-topo">
+        <h2>Álbum de ações</h2>
+        <button class="btn btn-azul" id="btnNovaAcao">+ Nova ação</button>
+      </div>
+      <p class="dica">Cada criança tem o próprio álbum. As fotos ficam apenas neste dispositivo e não são enviadas para nenhum servidor.</p>
+      <div class="barra-ferramentas" style="margin-top:14px">
+        <input type="search" id="buscaAcao" placeholder="Buscar ação…" aria-label="Buscar ação">
+        <select id="filtroCategoria" aria-label="Filtrar por categoria"></select>
+      </div>
+      <div class="grade" id="gradeAcoes"></div>
+    </div>
+  </section>
+
+  <!-- CARDÁPIO -->
+  <section class="painel" id="painelCardapio" role="tabpanel" hidden>
+    <div class="cartao">
+      <div class="cartao-topo">
+        <h2>Cardápio de trocas</h2>
+        <button class="btn btn-rosa" id="btnNovoReforcador">+ Novo item</button>
+      </div>
+      <p class="dica">Defina quantas fichas custa cada reforçador. Itens mais caros exigem mais tarefas — comece barato e aumente aos poucos, conforme a criança se mantém engajada.</p>
+      <div class="grade" id="gradeReforcadores" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- REGISTRO -->
+  <section class="painel" id="painelRegistro" role="tabpanel" hidden>
+    <div class="cartao">
+      <div class="cartao-topo">
+        <h2>Registro de sessões</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-calmo btn-p" id="btnExportarCsv">⬇ Baixar planilha (CSV)</button>
+          <button class="btn btn-perigo btn-p" id="btnLimparRegistro">Apagar registro</button>
+        </div>
+      </div>
+      <div class="resumo" id="resumoRegistro"></div>
+      <div class="grafico" id="graficoEvolucao"></div>
+      <div class="linha-tempo" id="linhaTempo"></div>
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="painel" id="painelAjustes" role="tabpanel" hidden>
+    <div class="colunas colunas-2">
+      <div class="cartao">
+        <div class="cartao-topo"><h3>Programa da criança</h3></div>
+        <div class="campos">
+          <div class="campos campos-2">
+            <label class="campo"><span>Nome</span><input id="cfgNome" maxlength="40"></label>
+            <label class="campo"><span>Figura do perfil</span><input id="cfgAvatar" maxlength="4" placeholder="🦖"></label>
+          </div>
+          <div class="campos campos-2">
+            <label class="campo">
+              <span>Fichas para encher a cartela</span>
+              <select id="cfgMeta"></select>
+            </label>
+            <label class="campo">
+              <span>Selo da ficha</span>
+              <select id="cfgSelo">
+                <option value="⭐">⭐ Estrela</option>
+                <option value="✓">✓ Visto</option>
+                <option value="🦕">🦕 Dinossauro</option>
+                <option value="🚗">🚗 Carrinho</option>
+                <option value="🚀">🚀 Foguete</option>
+                <option value="❤️">❤️ Coração</option>
+              </select>
+            </label>
+          </div>
+          <label class="campo">
+            <span>Como a criança recebe o reforçador</span>
+            <select id="cfgModo">
+              <option value="simples">Cartela cheia libera o campo DEPOIS</option>
+              <option value="cardapio">Cartela cheia libera o cardápio de trocas</option>
+            </select>
+          </label>
+          <label class="campo-caixa"><input type="checkbox" id="cfgSom"> Tocar som ao ganhar ficha e ao concluir</label>
+          <label class="campo-caixa"><input type="checkbox" id="cfgVoz"> Narrar as figuras em voz alta</label>
+          <label class="campo-caixa"><input type="checkbox" id="cfgContraste"> Alto contraste</label>
+          <label class="campo-caixa"><input type="checkbox" id="cfgFonte"> Fonte ampliada</label>
+          <label class="campo-caixa"><input type="checkbox" id="cfgPin"> Pedir senha para sair do modo criança</label>
+          <label class="campo" id="campoPin" hidden>
+            <span>Senha de 4 dígitos</span>
+            <input id="cfgPinValor" inputmode="numeric" maxlength="4" placeholder="0000">
+          </label>
+          <button class="btn btn-azul btn-bloco" id="btnSalvarAjustes">Salvar ajustes</button>
+          <button class="btn btn-perigo btn-bloco" id="btnExcluirPerfil">Excluir esta criança</button>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao-topo"><h3>Dados e privacidade</h3></div>
+        <div class="aviso">
+          Tudo fica guardado só neste navegador — nada é enviado para a internet. Por isso, faça uma cópia de segurança sempre que cadastrar fotos ou terminar um bloco de atendimentos. Trocar de dispositivo, limpar o histórico do navegador ou usar aba anônima apaga os dados.
+        </div>
+        <div class="campos" style="margin-top:14px">
+          <button class="btn btn-verde btn-bloco" id="btnExportarTudo">⬇ Salvar cópia de segurança (.json)</button>
+          <label class="btn btn-calmo btn-bloco" for="arqImportar">⬆ Restaurar cópia de segurança</label>
+          <input type="file" id="arqImportar" accept="application/json" hidden>
+          <div class="aviso aviso-atencao">
+            Fotos de crianças são dado pessoal sensível. Guarde as cópias de segurança em local protegido e obtenha autorização dos responsáveis antes de registrar imagens.
+          </div>
+          <button class="btn btn-perigo btn-bloco" id="btnApagarTudo">Apagar todos os dados deste dispositivo</button>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao-topo"><h3>Materiais para imprimir</h3></div>
+        <p class="dica">Gere a versão em papel com as mesmas ilustrações, para a família montar o quadro físico com velcro e manter a rotina em casa.</p>
+        <div class="campos" style="margin-top:14px">
+          <button class="btn btn-amarelo btn-bloco" id="btnFolhaCartela">🖨 Imprimir cartela e quadro</button>
+          <button class="btn btn-calmo btn-bloco" id="btnImprimirTela">🖨 Imprimir a tela atual</button>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao-topo"><h3>Instalar no tablet</h3></div>
+        <p class="dica">No Android ou no Chrome, abra o menu do navegador e toque em “Adicionar à tela inicial”. No iPad, use o botão de compartilhar e “Adicionar à Tela de Início”. O aplicativo passa a abrir em tela cheia, com ícone próprio, e continua funcionando sem internet.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="rodape">
+    Recurso de apoio visual fundamentado na Análise do Comportamento.<br>
+    Desenvolvido por <strong>Nicolly Sperandio</strong> · Psicóloga, Pedagoga, Analista do Comportamento e Neuropsicóloga · <strong>@psicologanicolly</strong>
+  </p>
+</div>
+
+<div class="folha" id="folhaImpressao"></div>
+
+<!-- MODO CRIANÇA -->
+<div class="crianca" id="modoCrianca" hidden>
+  <div class="crianca-topo">
+    <div class="crianca-nome"><span class="crianca-avatar" id="avatarCrianca">🦖</span><span id="nomeCrianca"></span></div>
+    <button class="btn btn-fant" id="btnSairCrianca">Sair</button>
+  </div>
+  <div class="crianca-corpo">
+    <div class="quadro" id="quadroCrianca"></div>
+    <div class="passos" id="passosCrianca" hidden></div>
+    <div class="cartela" id="cartelaCrianca"></div>
+    <div class="recado" id="recadoCrianca"></div>
+    <div class="timer" id="timerCrianca" hidden>
+      <div class="timer-anel" id="anelTimerCrianca"><span class="timer-valor" id="valorTimerCrianca">00:00</span></div>
+    </div>
+    <div class="acoes-quadro">
+      <button class="btn btn-verde" id="btnFichaCrianca">⭐ Ganhei uma ficha</button>
+      <button class="btn btn-rosa" id="btnTrocarCrianca">🎁 Trocar fichas</button>
+    </div>
+  </div>
+</div>
+
+<div class="festa" id="festa" hidden>
+  <div class="festa-ceu" id="festaCeu" aria-hidden="true"></div>
+  <div class="festa-caixa">
+    <div class="festa-figura" id="festaEmoji">🎉</div>
+    <h2 id="festaTitulo">Muito bem!</h2>
+    <p id="festaTexto"></p>
+    <button class="btn btn-azul btn-bloco" id="btnFecharFesta">Continuar</button>
+  </div>
+</div>
+
+<!-- DIÁLOGOS -->
+<dialog id="dlgAcao">
+  <form class="modal" id="frmAcao" method="dialog">
+    <h3 id="tituloDlgAcao">Nova ação</h3>
+    <p class="dica">Use nomes curtos e diretos, do jeito que você fala com a criança.</p>
+    <div class="campos">
+      <label class="campo"><span>Nome da ação</span><input id="acTitulo" required maxlength="42" placeholder="Guardar os brinquedos"></label>
+      <label class="campo"><span>Descrição (opcional)</span><textarea id="acDesc" maxlength="140" placeholder="Colocar cada brinquedo na caixa."></textarea></label>
+      <div class="campos campos-2">
+        <label class="campo"><span>Categoria</span><input id="acCategoria" maxlength="26" placeholder="Rotina" list="listaCategorias"><datalist id="listaCategorias"></datalist></label>
+        <label class="campo"><span>Onde pode ser usada</span>
+          <select id="acUso">
+            <option value="agora">Só no AGORA (tarefa)</option>
+            <option value="depois">Só no DEPOIS (reforçador)</option>
+            <option value="ambos">Nos dois campos</option>
+          </select>
+        </label>
+      </div>
+      <div class="campo">
+        <span>Ilustração</span>
+        <div class="picker" id="pickerAcao"></div>
+      </div>
+      <div class="campos campos-2">
+        <label class="campo"><span>Emoji (se não usar ilustração)</span><input id="acEmoji" maxlength="4" placeholder="🧸"></label>
+        <label class="campo"><span>Foto (opcional)</span><input id="acFoto" type="file" accept="image/*"></label>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="pre-visual" id="acPreVisual">🖼️</div>
+        <div>
+          <p class="dica">A foto é reduzida automaticamente para ocupar pouco espaço.</p>
+          <button type="button" class="btn btn-fant btn-p" id="btnTirarFoto" hidden>Remover foto</button>
+        </div>
+      </div>
+      <label class="campo-caixa"><input type="checkbox" id="acFavorita"> Mostrar no topo do álbum</label>
+    </div>
+    <div class="modal-acoes">
+      <button type="button" class="btn btn-fant" data-fechar="dlgAcao">Cancelar</button>
+      <button type="submit" class="btn btn-azul">Salvar ação</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgReforcador">
+  <form class="modal" id="frmReforcador" method="dialog">
+    <h3 id="tituloDlgReforcador">Novo item do cardápio</h3>
+    <p class="dica">Escolha itens que a criança realmente gosta e que você consegue entregar na hora.</p>
+    <div class="campos">
+      <label class="campo"><span>Nome</span><input id="rfTitulo" required maxlength="42" placeholder="5 minutos de vídeo"></label>
+      <div class="campo">
+        <span>Ilustração</span>
+        <div class="picker" id="pickerRf"></div>
+      </div>
+      <div class="campos campos-2">
+        <label class="campo"><span>Emoji (se não usar ilustração)</span><input id="rfEmoji" maxlength="4" placeholder="📺"></label>
+        <label class="campo"><span>Custo em fichas</span><input id="rfCusto" type="number" min="1" max="30" value="5" required></label>
+      </div>
+      <label class="campo"><span>Foto (opcional)</span><input id="rfFoto" type="file" accept="image/*"></label>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="pre-visual" id="rfPreVisual">🎁</div>
+        <button type="button" class="btn btn-fant btn-p" id="btnTirarFotoRf" hidden>Remover foto</button>
+      </div>
+    </div>
+    <div class="modal-acoes">
+      <button type="button" class="btn btn-fant" data-fechar="dlgReforcador">Cancelar</button>
+      <button type="submit" class="btn btn-rosa">Salvar item</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPerfil">
+  <form class="modal" id="frmPerfil" method="dialog">
+    <h3>Nova criança</h3>
+    <p class="dica">O álbum começa com ações básicas que você pode editar depois.</p>
+    <div class="campos">
+      <label class="campo"><span>Nome</span><input id="pfNome" required maxlength="40" placeholder="Primeiro nome"></label>
+      <div class="campos campos-2">
+        <label class="campo"><span>Figura do perfil</span><input id="pfAvatar" maxlength="4" placeholder="🦖"></label>
+        <label class="campo"><span>Fichas por cartela</span><select id="pfMeta"></select></label>
+      </div>
+    </div>
+    <div class="modal-acoes">
+      <button type="button" class="btn btn-fant" data-fechar="dlgPerfil">Cancelar</button>
+      <button type="submit" class="btn btn-azul">Criar criança</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgEscolher">
+  <div class="modal">
+    <h3 id="tituloEscolher">Escolher ação</h3>
+    <p class="dica" id="dicaEscolher"></p>
+    <div class="barra-ferramentas" style="margin-top:14px">
+      <input type="search" id="buscaEscolher" placeholder="Buscar…" aria-label="Buscar ação">
+    </div>
+    <div class="grade" id="gradeEscolher" style="max-height:52vh;overflow:auto"></div>
+    <div class="modal-acoes">
+      <button class="btn btn-fant" data-fechar="dlgEscolher">Fechar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgTroca">
+  <div class="modal">
+    <h3>Trocar fichas</h3>
+    <p class="dica" id="dicaTroca"></p>
+    <div class="grade" id="gradeTroca" style="max-height:52vh;overflow:auto;margin-top:14px"></div>
+    <div class="modal-acoes">
+      <button class="btn btn-fant" data-fechar="dlgTroca">Fechar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgPin">
+  <form class="modal" id="frmPin" method="dialog">
+    <h3>Digite a senha</h3>
+    <p class="dica">Necessária para voltar à área do terapeuta.</p>
+    <label class="campo"><span>Senha</span><input id="pinDigitado" inputmode="numeric" maxlength="4" required></label>
+    <div class="modal-acoes">
+      <button type="button" class="btn btn-fant" data-fechar="dlgPin">Cancelar</button>
+      <button type="submit" class="btn btn-azul">Entrar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="torrada" id="torrada" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ============ utilidades ============ */
+const CHAVE = "caminhoDaConquista";
+const VERSAO = 2;
+const $ = id => document.getElementById(id);
+
+function uid(){
+  if (window.crypto && crypto.randomUUID) { try { return crypto.randomUUID(); } catch(e){} }
+  return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10);
+}
+
+function esc(t){
+  return String(t == null ? "" : t).replace(/[&<>"']/g, m => (
+    {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]
+  ));
+}
+
+let tempoTorrada;
+function aviso(msg){
+  const t = $("torrada");
+  t.textContent = msg;
+  t.classList.add("torrada-visivel");
+  clearTimeout(tempoTorrada);
+  tempoTorrada = setTimeout(() => t.classList.remove("torrada-visivel"), 2600);
+}
+
+/* som gerado no próprio navegador — sem arquivos externos */
+let contextoAudio;
+
+/* cada nota: f = frequência, t = atraso em segundos, d = duração, v = volume */
+const TOQUES = {
+  sino: {
+    nome: "Sino suave",
+    onda: "sine",
+    notas: [{f:1046,t:0,d:1.0,v:.16},{f:784,t:.14,d:1.3,v:.13}]
+  },
+  subida: {
+    nome: "Escadinha alegre",
+    onda: "triangle",
+    notas: [{f:523,t:0,d:.26,v:.15},{f:659,t:.12,d:.26,v:.15},{f:784,t:.24,d:.26,v:.15},{f:1046,t:.36,d:.5,v:.17}]
+  },
+  ploc: {
+    nome: "Ploc curto",
+    onda: "triangle",
+    notas: [{f:620,t:0,d:.11,v:.18},{f:990,t:.08,d:.16,v:.16}]
+  },
+  alarme: {
+    nome: "Alarme (mais forte)",
+    onda: "square",
+    notas: [{f:880,t:0,d:.13,v:.09},{f:660,t:.18,d:.13,v:.09},{f:880,t:.36,d:.13,v:.09},{f:660,t:.54,d:.13,v:.09},{f:880,t:.72,d:.2,v:.10}]
+  },
+  ondas: {
+    nome: "Ondas calmas (sensorial)",
+    onda: "sine",
+    notas: [{f:392,t:0,d:1.4,v:.10},{f:330,t:.4,d:1.5,v:.09},{f:262,t:.8,d:1.8,v:.09}]
+  }
+};
+
+function motorAudio(){
+  contextoAudio = contextoAudio || new (window.AudioContext || window.webkitAudioContext)();
+  if (contextoAudio.state === "suspended") contextoAudio.resume();
+  return contextoAudio;
+}
+
+function soar(notas, onda){
+  try {
+    const ctx = motorAudio();
+    notas.forEach(n => {
+      const osc = ctx.createOscillator();
+      const vol = ctx.createGain();
+      osc.type = onda || "sine";
+      osc.frequency.value = n.f;
+      const t0 = ctx.currentTime + n.t;
+      vol.gain.setValueAtTime(0.0001, t0);
+      vol.gain.exponentialRampToValueAtTime(n.v || .14, t0 + 0.02);
+      vol.gain.exponentialRampToValueAtTime(0.0001, t0 + n.d);
+      osc.connect(vol).connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + n.d + .05);
+    });
+  } catch(e){}
+}
+
+/* toques de ficha e de cartela cheia */
+function tocar(tipo){
+  if (!perfil() || !perfil().config.som) return;
+  const notas = tipo === "conquista"
+    ? [{f:523,t:0,d:.28,v:.15},{f:659,t:.12,d:.28,v:.15},{f:784,t:.24,d:.28,v:.15},{f:1046,t:.36,d:.5,v:.17}]
+    : [{f:880,t:0,d:.26,v:.14}];
+  soar(notas, "sine");
+}
+
+/* toque final do temporizador ou cronômetro */
+function tocarToque(forcar){
+  const p = perfil();
+  if (!forcar && (!p || !p.config.som)) return;
+  const t = TOQUES[(p && p.config.toque) || "sino"] || TOQUES.sino;
+  soar(t.notas, t.onda);
+}
+
+function hoje(){ return new Date().toISOString().slice(0,10); }
+function hora(ts){
+  return new Date(ts).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+}
+function dataHora(ts){
+  return new Date(ts).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+}
+
+/* ============ biblioteca de ilustrações ============ */
+/* desenhos originais em SVG, viewBox 120x120, sem dependência externa */
+const ILUSTRACOES = {
+  dentes:{n:"Escovar os dentes",g:"Autocuidado",b:"#E7F2F8",d:'<rect x="49" y="16" width="6" height="16" rx="3" fill="#FBBC2E"/><rect x="57" y="16" width="6" height="16" rx="3" fill="#FBBC2E"/><rect x="65" y="16" width="6" height="16" rx="3" fill="#FBBC2E"/><rect x="46" y="30" width="28" height="24" rx="10" fill="#0E6FA3"/><rect x="52" y="48" width="16" height="54" rx="8" fill="#0E6FA3"/><circle cx="83" cy="24" r="8" fill="#D81B60"/>'},
+  maos:{n:"Lavar as mãos",g:"Autocuidado",b:"#E7F2F8",d:'<circle cx="43" cy="40" r="10" fill="none" stroke="#0E6FA3" stroke-width="4"/><circle cx="70" cy="31" r="7" fill="none" stroke="#0E6FA3" stroke-width="3.5"/><circle cx="86" cy="48" r="5" fill="none" stroke="#0E6FA3" stroke-width="3"/><rect x="34" y="62" width="52" height="34" rx="12" fill="#FBBC2E"/><rect x="42" y="70" width="18" height="6" rx="3" fill="#FFFFFF" opacity=".75"/>'},
+  banho:{n:"Tomar banho",g:"Autocuidado",b:"#E7F2F8",d:'<rect x="56" y="14" width="8" height="16" rx="4" fill="#0E6FA3"/><ellipse cx="60" cy="34" rx="26" ry="10" fill="#0E6FA3"/><rect x="40" y="50" width="6" height="16" rx="3" fill="#0E6FA3" opacity=".55"/><rect x="52" y="54" width="6" height="20" rx="3" fill="#0E6FA3" opacity=".55"/><rect x="64" y="50" width="6" height="18" rx="3" fill="#0E6FA3" opacity=".55"/><rect x="76" y="54" width="6" height="14" rx="3" fill="#0E6FA3" opacity=".55"/><rect x="28" y="88" width="64" height="12" rx="6" fill="#0E6FA3" opacity=".3"/>'},
+  roupa:{n:"Vestir a roupa",g:"Autocuidado",b:"#E7F2F8",d:'<path d="M30 34 L46 26 Q60 36 74 26 L90 34 L84 52 L76 47 L76 94 Q60 99 44 94 L44 47 L36 52 Z" fill="#0E6FA3"/>'},
+  banheiro:{n:"Ir ao banheiro",g:"Autocuidado",b:"#E7F2F8",d:'<rect x="26" y="30" width="18" height="30" rx="4" fill="#0E6FA3"/><ellipse cx="66" cy="64" rx="26" ry="15" fill="#FFFFFF" stroke="#0E6FA3" stroke-width="5"/><rect x="54" y="76" width="24" height="22" rx="4" fill="#0E6FA3"/><rect x="44" y="94" width="44" height="9" rx="4" fill="#0E6FA3"/>'},
+  cabelo:{n:"Pentear o cabelo",g:"Autocuidado",b:"#FCE9F0",d:'<rect x="54" y="66" width="12" height="38" rx="6" fill="#D81B60"/><ellipse cx="60" cy="44" rx="24" ry="22" fill="#D81B60"/><circle cx="48" cy="36" r="3" fill="#FFFFFF"/><circle cx="60" cy="34" r="3" fill="#FFFFFF"/><circle cx="72" cy="36" r="3" fill="#FFFFFF"/><circle cx="48" cy="48" r="3" fill="#FFFFFF"/><circle cx="60" cy="50" r="3" fill="#FFFFFF"/><circle cx="72" cy="48" r="3" fill="#FFFFFF"/>'},
+  sapato:{n:"Calçar o sapato",g:"Autocuidado",b:"#E7F2F8",d:'<path d="M22 76 L22 60 Q34 56 44 62 L64 74 L92 78 Q100 80 100 88 L100 92 L22 92 Z" fill="#0E6FA3"/><rect x="18" y="90" width="86" height="12" rx="6" fill="#B5D56A"/><path d="M34 68 L44 74 M40 62 L50 70" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>'},
+
+  comer:{n:"Comer",g:"Alimentação",b:"#FFF6DF",d:'<circle cx="60" cy="60" r="30" fill="#FFFFFF" stroke="#0E6FA3" stroke-width="5"/><circle cx="60" cy="60" r="17" fill="#E7F2F8"/><rect x="20" y="34" width="7" height="52" rx="3.5" fill="#0E6FA3"/><rect x="93" y="34" width="7" height="52" rx="3.5" fill="#0E6FA3"/>'},
+  maca:{n:"Lanche",g:"Alimentação",b:"#FCE9F0",d:'<rect x="57" y="28" width="6" height="18" rx="3" fill="#5D8A20"/><ellipse cx="77" cy="32" rx="15" ry="8" fill="#B5D56A" transform="rotate(-18 77 32)"/><circle cx="49" cy="68" r="28" fill="#D81B60"/><circle cx="71" cy="68" r="28" fill="#D81B60"/>'},
+  agua:{n:"Beber água",g:"Alimentação",b:"#E7F2F8",d:'<path d="M40 32 L80 32 L74 94 Q60 100 46 94 Z" fill="#FFFFFF" stroke="#0E6FA3" stroke-width="5" stroke-linejoin="round"/><path d="M44 60 L76 60 L73 92 Q60 97 47 92 Z" fill="#0E6FA3"/>'},
+
+  brinquedos:{n:"Guardar brinquedos",g:"Rotina",b:"#FFF6DF",d:'<circle cx="40" cy="38" r="14" fill="#D81B60"/><rect x="65" y="26" width="24" height="24" rx="5" fill="#B5D56A"/><rect x="24" y="60" width="72" height="44" rx="8" fill="#FBBC2E"/><rect x="18" y="46" width="84" height="16" rx="6" fill="#0E6FA3"/>'},
+  cama:{n:"Arrumar a cama",g:"Rotina",b:"#E7F2F8",d:'<rect x="18" y="42" width="10" height="54" rx="5" fill="#0E6FA3"/><rect x="92" y="60" width="10" height="36" rx="5" fill="#0E6FA3"/><rect x="26" y="80" width="68" height="12" rx="5" fill="#0E6FA3"/><rect x="40" y="64" width="54" height="18" rx="7" fill="#D81B60"/><rect x="28" y="62" width="16" height="14" rx="6" fill="#FBBC2E"/>'},
+  mochila:{n:"Pegar a mochila",g:"Rotina",b:"#E7F2F8",d:'<rect x="52" y="26" width="16" height="22" rx="8" fill="none" stroke="#0E6FA3" stroke-width="6"/><rect x="34" y="44" width="52" height="58" rx="14" fill="#0E6FA3"/><rect x="34" y="44" width="52" height="20" rx="12" fill="#0A4D72"/><rect x="46" y="74" width="28" height="18" rx="6" fill="#FBBC2E"/>'},
+
+  atividade:{n:"Fazer a atividade",g:"Escola e terapia",b:"#F1F7E4",d:'<path d="M30 30 H54 a8 8 0 1 1 12 0 H90 V54 a8 8 0 1 0 0 12 V90 H66 a8 8 0 1 0 -12 0 H30 V66 a8 8 0 1 1 0 -12 Z" fill="#B5D56A"/>'},
+  livro:{n:"Ler um livro",g:"Escola e terapia",b:"#FFF6DF",d:'<path d="M17 42 Q38 34 56 42 L56 86 Q38 78 17 86 Z" fill="#0E6FA3"/><path d="M64 42 Q82 34 103 42 L103 86 Q82 78 64 86 Z" fill="#0E6FA3"/><path d="M26 54 Q38 49 48 53" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><path d="M26 66 Q38 61 48 65" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><path d="M73 53 Q83 49 95 54" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><path d="M73 65 Q83 61 95 66" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>'},
+  escrever:{n:"Escrever",g:"Escola e terapia",b:"#FFF6DF",d:'<path d="M40 80 L88 32 L100 44 L52 92 Z" fill="#FBBC2E"/><path d="M26 106 L40 80 L52 92 Z" fill="#FBBC2E"/><path d="M26 106 L33 92 L40 99 Z" fill="#0E6FA3"/><path d="M86 30 L96 20 L108 32 L98 42 Z" fill="#D81B60"/>'},
+  pintar:{n:"Pintar",g:"Escola e terapia",b:"#FFF6DF",d:'<ellipse cx="60" cy="64" rx="38" ry="30" fill="#FBBC2E"/><circle cx="78" cy="72" r="9" fill="#FFF6DF"/><circle cx="40" cy="52" r="7" fill="#D81B60"/><circle cx="58" cy="44" r="7" fill="#0E6FA3"/><circle cx="76" cy="50" r="7" fill="#B5D56A"/>'},
+  recortar:{n:"Recortar",g:"Escola e terapia",b:"#FCE9F0",d:'<path d="M44 86 L76 34 M76 86 L44 34" stroke="#D81B60" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="44" cy="92" r="10" fill="none" stroke="#D81B60" stroke-width="5"/><circle cx="76" cy="92" r="10" fill="none" stroke="#D81B60" stroke-width="5"/><circle cx="60" cy="60" r="5" fill="#D81B60"/>'},
+  sentar:{n:"Sentar na cadeira",g:"Escola e terapia",b:"#E7F2F8",d:'<rect x="40" y="26" width="10" height="52" rx="5" fill="#0E6FA3"/><rect x="40" y="30" width="42" height="10" rx="5" fill="#0E6FA3"/><rect x="32" y="66" width="58" height="11" rx="5" fill="#0E6FA3"/><rect x="36" y="77" width="9" height="26" rx="4" fill="#0E6FA3"/><rect x="78" y="77" width="9" height="26" rx="4" fill="#0E6FA3"/>'},
+
+  ajuda:{n:"Pedir ajuda",g:"Comunicação",b:"#FFF6DF",d:'<rect x="44" y="30" width="8" height="26" rx="4" fill="#FBBC2E"/><rect x="54" y="24" width="8" height="32" rx="4" fill="#FBBC2E"/><rect x="64" y="26" width="8" height="30" rx="4" fill="#FBBC2E"/><rect x="74" y="32" width="8" height="24" rx="4" fill="#FBBC2E"/><rect x="32" y="54" width="12" height="22" rx="6" fill="#FBBC2E"/><rect x="42" y="50" width="42" height="46" rx="14" fill="#FBBC2E"/>'},
+  falar:{n:"Falar",g:"Comunicação",b:"#E7F2F8",d:'<path d="M24 32 h72 a10 10 0 0 1 10 10 v34 a10 10 0 0 1 -10 10 H58 L40 102 V86 H24 a10 10 0 0 1 -10 -10 V42 a10 10 0 0 1 10 -10 Z" fill="#0E6FA3"/><circle cx="40" cy="59" r="5" fill="#FFFFFF"/><circle cx="60" cy="59" r="5" fill="#FFFFFF"/><circle cx="80" cy="59" r="5" fill="#FFFFFF"/>'},
+  esperar:{n:"Esperar",g:"Comunicação",b:"#F1F7E4",d:'<path d="M38 38 L82 38 L64 65 L82 92 L38 92 L56 65 Z" fill="#FFFFFF"/><path d="M43 43 L77 43 L60 62 Z" fill="#FBBC2E"/><path d="M48 87 L72 87 L60 73 Z" fill="#FBBC2E"/><rect x="32" y="28" width="56" height="10" rx="5" fill="#0E6FA3"/><rect x="32" y="92" width="56" height="10" rx="5" fill="#0E6FA3"/>'},
+  escolher:{n:"Escolher",g:"Comunicação",b:"#E7F2F8",d:'<rect x="20" y="34" width="36" height="36" rx="9" fill="#D81B60"/><rect x="64" y="34" width="36" height="36" rx="9" fill="#B5D56A"/><circle cx="82" cy="86" r="16" fill="#0E6FA3"/><path d="M75 86 L80 92 L90 80" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'},
+
+  respirar:{n:"Respirar fundo",g:"Regulação",b:"#F1F7E4",d:'<circle cx="60" cy="60" r="36" fill="none" stroke="#B5D56A" stroke-width="7"/><circle cx="60" cy="60" r="23" fill="none" stroke="#0E6FA3" stroke-width="7"/><circle cx="60" cy="60" r="10" fill="#FBBC2E"/>'},
+  pausa:{n:"Fazer uma pausa",g:"Regulação",b:"#F1F7E4",d:'<circle cx="60" cy="60" r="42" fill="none" stroke="#B5D56A" stroke-width="6"/><rect x="42" y="38" width="14" height="44" rx="7" fill="#0E6FA3"/><rect x="64" y="38" width="14" height="44" rx="7" fill="#0E6FA3"/>'},
+  abraco:{n:"Abraço",g:"Regulação",b:"#FCE9F0",d:'<path d="M60 96 C28 74 20 56 33 44 C44 34 56 38 60 49 C64 38 76 34 87 44 C100 56 92 74 60 96 Z" fill="#D81B60"/>'},
+
+  bola:{n:"Brincar com a bola",g:"Reforçadores",b:"#F1F7E4",d:'<circle cx="60" cy="60" r="40" fill="#B5D56A"/><path d="M26 40 Q60 56 94 40" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/><path d="M26 80 Q60 64 94 80" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>'},
+  video:{n:"Assistir vídeo",g:"Reforçadores",b:"#E7F2F8",d:'<rect x="18" y="28" width="84" height="56" rx="10" fill="#0E6FA3"/><rect x="26" y="36" width="68" height="40" rx="6" fill="#E7F2F8"/><path d="M52 46 L52 66 L70 56 Z" fill="#D81B60"/><rect x="52" y="84" width="16" height="10" fill="#0E6FA3"/><rect x="36" y="92" width="48" height="8" rx="4" fill="#0E6FA3"/>'},
+  carrinho:{n:"Brincar de carrinho",g:"Reforçadores",b:"#FCE9F0",d:'<path d="M20 68 h18 l10 -16 h26 l9 16 h17 a6 6 0 0 1 6 6 v10 H20 Z" fill="#D81B60"/><circle cx="42" cy="90" r="11" fill="#0E6FA3"/><circle cx="84" cy="90" r="11" fill="#0E6FA3"/><circle cx="42" cy="90" r="4" fill="#FFFFFF"/><circle cx="84" cy="90" r="4" fill="#FFFFFF"/>'},
+  musica:{n:"Ouvir música",g:"Reforçadores",b:"#E7F2F8",d:'<rect x="56" y="26" width="8" height="50" rx="4" fill="#0E6FA3"/><path d="M64 26 Q88 32 88 50 Q80 38 64 38 Z" fill="#0E6FA3"/><ellipse cx="48" cy="80" rx="17" ry="13" fill="#0E6FA3" transform="rotate(-18 48 80)"/>'},
+  bolhas:{n:"Bolhas de sabão",g:"Reforçadores",b:"#E7F2F8",d:'<circle cx="46" cy="54" r="18" fill="none" stroke="#0E6FA3" stroke-width="5"/><circle cx="78" cy="42" r="12" fill="none" stroke="#0E6FA3" stroke-width="4.5"/><circle cx="70" cy="82" r="10" fill="none" stroke="#0E6FA3" stroke-width="4"/><circle cx="34" cy="86" r="7" fill="none" stroke="#0E6FA3" stroke-width="3.5"/><circle cx="40" cy="47" r="4" fill="#FFFFFF"/>'},
+  massinha:{n:"Massinha",g:"Reforçadores",b:"#FFF6DF",d:'<ellipse cx="60" cy="88" rx="34" ry="14" fill="#D81B60"/><ellipse cx="60" cy="68" rx="28" ry="12" fill="#FBBC2E"/><ellipse cx="60" cy="50" rx="22" ry="10" fill="#B5D56A"/>'},
+  parquinho:{n:"Parquinho",g:"Reforçadores",b:"#F1F7E4",d:'<rect x="66" y="28" width="34" height="9" rx="4" fill="#0E6FA3"/><rect x="90" y="34" width="9" height="62" rx="4" fill="#0E6FA3"/><path d="M70 40 Q40 62 28 94" fill="none" stroke="#FBBC2E" stroke-width="11" stroke-linecap="round"/><rect x="18" y="92" width="86" height="9" rx="4" fill="#B5D56A"/>'},
+  tablet:{n:"Jogar no tablet",g:"Reforçadores",b:"#E7F2F8",d:'<rect x="34" y="20" width="52" height="80" rx="10" fill="#0E6FA3"/><rect x="40" y="28" width="40" height="60" rx="4" fill="#E7F2F8"/><circle cx="60" cy="94" r="4" fill="#E7F2F8"/>'},
+  estrela:{n:"Estrela",g:"Reforçadores",b:"#FFF6DF",d:'<path d="M60 22 L72 50 L102 53 L79 73 L86 102 L60 86 L34 102 L41 73 L18 53 L48 50 Z" fill="#FBBC2E"/>'},
+  presente:{n:"Surpresa",g:"Reforçadores",b:"#FCE9F0",d:'<rect x="24" y="52" width="72" height="48" rx="8" fill="#D81B60"/><rect x="18" y="38" width="84" height="18" rx="8" fill="#0E6FA3"/><rect x="53" y="38" width="14" height="62" fill="#FBBC2E"/><path d="M60 38 Q44 20 34 32 Q40 42 60 38" fill="#FBBC2E"/><path d="M60 38 Q76 20 86 32 Q80 42 60 38" fill="#FBBC2E"/>'}
+};
+
+function svgPicto(chave){
+  const i = ILUSTRACOES[chave];
+  if (!i) return "";
+  return '<svg class="picto" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(i.n) + '">' +
+    '<rect width="120" height="120" rx="24" fill="' + i.b + '"/>' + i.d + "</svg>";
+}
+
+/* ============ estado ============ */
+function acoesIniciais(){
+  return [
+    {id:uid(), titulo:"Fazer a atividade", desc:"Realizar a atividade combinada.", categoria:"Terapia", emoji:"🧩", ilustracao:"atividade", foto:"", uso:"agora", favorita:true},
+    {id:uid(), titulo:"Guardar os brinquedos", desc:"Colocar cada brinquedo no lugar.", categoria:"Rotina", emoji:"🧸", ilustracao:"brinquedos", foto:"", uso:"agora", favorita:true},
+    {id:uid(), titulo:"Escovar os dentes", desc:"", categoria:"Autocuidado", emoji:"🪥", ilustracao:"dentes", foto:"", uso:"agora", favorita:false},
+    {id:uid(), titulo:"Lavar as mãos", desc:"Sequência completa da higiene.", categoria:"Autocuidado", emoji:"🧼", ilustracao:"maos", foto:"", uso:"agora", favorita:false},
+    {id:uid(), titulo:"Sentar na cadeira", desc:"", categoria:"Terapia", emoji:"🪑", ilustracao:"sentar", foto:"", uso:"agora", favorita:false},
+    {id:uid(), titulo:"Esperar", desc:"Esperar com apoio do temporizador.", categoria:"Habilidades", emoji:"⏳", ilustracao:"esperar", foto:"", uso:"agora", favorita:false},
+    {id:uid(), titulo:"Pedir ajuda", desc:"Usar fala, gesto ou comunicação alternativa.", categoria:"Comunicação", emoji:"🙋", ilustracao:"ajuda", foto:"", uso:"agora", favorita:false},
+    {id:uid(), titulo:"Respirar fundo", desc:"Três respirações lentas.", categoria:"Regulação", emoji:"🌿", ilustracao:"respirar", foto:"", uso:"agora", favorita:false},
+    {id:uid(), titulo:"Brincar com a bola", desc:"", categoria:"Reforçadores", emoji:"⚽", ilustracao:"bola", foto:"", uso:"depois", favorita:true},
+    {id:uid(), titulo:"Assistir vídeo", desc:"", categoria:"Reforçadores", emoji:"📺", ilustracao:"video", foto:"", uso:"depois", favorita:false},
+    {id:uid(), titulo:"Fazer uma pausa", desc:"Momento breve de descanso.", categoria:"Regulação", emoji:"⏸️", ilustracao:"pausa", foto:"", uso:"depois", favorita:true},
+    {id:uid(), titulo:"Lanche", desc:"", categoria:"Alimentação", emoji:"🍎", ilustracao:"maca", foto:"", uso:"ambos", favorita:false}
+  ];
+}
+
+function reforcadoresIniciais(){
+  return [
+    {id:uid(), titulo:"Brincar com massinha", emoji:"🎨", ilustracao:"massinha", foto:"", custo:3},
+    {id:uid(), titulo:"5 minutos de vídeo", emoji:"📺", ilustracao:"video", foto:"", custo:5},
+    {id:uid(), titulo:"Bolhas de sabão", emoji:"🫧", ilustracao:"bolhas", foto:"", custo:4},
+    {id:uid(), titulo:"Escolher a próxima atividade", emoji:"🎯", ilustracao:"escolher", foto:"", custo:6}
+  ];
+}
+
+function novoPerfil(nome, avatar, meta){
+  return {
+    id: uid(),
+    nome: nome || "Criança",
+    avatar: avatar || "🦖",
+    config: { meta: meta || 5, selo:"⭐", modo:"simples", som:true, toque:"sino", voz:false, contraste:false, fonteGrande:false, usarPin:false, pin:"" },
+    quadro: { agora:null, depois:null, fichas:0, formato:"agoraDepois", passos:[] },
+    acoes: acoesIniciais(),
+    reforcadores: reforcadoresIniciais(),
+    registro: []
+  };
+}
+
+function estadoInicial(){
+  const p = novoPerfil("Perfil de exemplo", "🦖", 5);
+  return { versao: VERSAO, perfilAtivoId: p.id, perfis: [p] };
+}
+
+function carregar(){
+  try {
+    const bruto = localStorage.getItem(CHAVE);
+    if (!bruto) return estadoInicial();
+    const dado = JSON.parse(bruto);
+    return migrar(dado);
+  } catch(e){
+    console.warn("Não foi possível ler os dados salvos:", e);
+    return estadoInicial();
+  }
+}
+
+/* migração: garante que versões antigas continuem funcionando */
+function migrar(dado){
+  if (!dado || !Array.isArray(dado.perfis) || !dado.perfis.length) return estadoInicial();
+  dado.versao = VERSAO;
+  dado.perfis.forEach(p => {
+    p.id = p.id || uid();
+    p.nome = p.nome || "Criança";
+    p.avatar = p.avatar || "🦖";
+    p.config = Object.assign({ meta:5, selo:"⭐", modo:"simples", som:true, toque:"sino", voz:false, contraste:false, fonteGrande:false, usarPin:false, pin:"" }, p.config || {});
+    if (!TOQUES[p.config.toque]) p.config.toque = "sino";
+    p.quadro = Object.assign({ agora:null, depois:null, fichas:0, formato:"agoraDepois", passos:[] }, p.quadro || {});
+    if (!Array.isArray(p.quadro.passos)) p.quadro.passos = [];
+    p.acoes = Array.isArray(p.acoes) && p.acoes.length ? p.acoes : acoesIniciais();
+    p.reforcadores = Array.isArray(p.reforcadores) ? p.reforcadores : reforcadoresIniciais();
+    p.registro = Array.isArray(p.registro) ? p.registro : [];
+    p.acoes.forEach(a => { a.id = a.id || uid(); a.uso = a.uso || "ambos"; a.ilustracao = a.ilustracao || ""; });
+    p.reforcadores.forEach(r => { r.id = r.id || uid(); r.custo = Number(r.custo) || 1; r.ilustracao = r.ilustracao || ""; });
+  });
+  if (!dado.perfis.some(p => p.id === dado.perfilAtivoId)) dado.perfilAtivoId = dado.perfis[0].id;
+  return dado;
+}
+
+let estado = carregar();
+
+function salvar(){
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify(estado));
+    return true;
+  } catch(e){
+    aviso("Espaço de armazenamento cheio. Baixe uma cópia de segurança e remova fotos antigas.");
+    console.error(e);
+    return false;
+  }
+}
+
+function perfil(){
+  return estado.perfis.find(p => p.id === estado.perfilAtivoId) || estado.perfis[0];
+}
+
+function registrar(tipo, texto){
+  perfil().registro.push({ ts: Date.now(), tipo, texto });
+  if (perfil().registro.length > 3000) perfil().registro.splice(0, 500);
+}
+
+/* ============ imagens: reduz antes de guardar ============ */
+function reduzirImagem(arquivo, ladoMax){
+  return new Promise((resolve, reject) => {
+    const leitor = new FileReader();
+    leitor.onerror = () => reject(new Error("Falha ao ler o arquivo."));
+    leitor.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Arquivo de imagem inválido."));
+      img.onload = () => {
+        const escala = Math.min(1, ladoMax / Math.max(img.width, img.height));
+        const larg = Math.round(img.width * escala);
+        const alt = Math.round(img.height * escala);
+        const tela = document.createElement("canvas");
+        tela.width = larg; tela.height = alt;
+        const ctx = tela.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, larg, alt);
+        ctx.drawImage(img, 0, 0, larg, alt);
+        resolve(tela.toDataURL("image/jpeg", 0.78));
+      };
+      img.src = leitor.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
+/* ============ figura de um item ============ */
+function figura(item, classe){
+  if (!item) return "";
+  if (item.foto) return '<img class="' + classe + '" src="' + item.foto + '" alt="">';
+  if (item.ilustracao && ILUSTRACOES[item.ilustracao])
+    return '<div class="' + classe + '" style="overflow:hidden;padding:0;background:transparent">' + svgPicto(item.ilustracao) + "</div>";
+  return '<div class="' + classe + '" aria-hidden="true">' + esc(item.emoji || "🖼️") + "</div>";
+}
+
+/* ============ quadro AGORA / DEPOIS ============ */
+function acharAcao(id){ return perfil().acoes.find(a => a.id === id) || null; }
+
+function htmlQuadro(paraCrianca){
+  const p = perfil();
+  const agora = acharAcao(p.quadro.agora);
+  const depois = acharAcao(p.quadro.depois);
+  const completa = p.quadro.fichas >= p.config.meta;
+  const travado = !completa;
+
+  const bloco = (tipo, item, travar) => {
+    const rotulo = tipo === "agora" ? "AGORA" : "DEPOIS";
+    const vazio = tipo === "agora"
+      ? "Nenhuma tarefa escolhida. Toque em <b>Escolher</b> para definir o que fazer agora."
+      : "Nenhum reforçador escolhido. Toque em <b>Escolher</b> para mostrar o que vem depois.";
+    let miolo;
+    if (!item) {
+      miolo = '<div class="slot-vazio">' + vazio + "</div>";
+    } else {
+      miolo =
+        figura(item, "slot-figura") +
+        '<div class="slot-titulo">' + esc(item.titulo) + "</div>" +
+        (item.desc ? '<div class="slot-desc">' + esc(item.desc) + "</div>" : "") +
+        (travar ? '<div class="cadeado">🔒 Falta encher a cartela</div>' : "");
+    }
+    return '<div class="momento momento-' + tipo + '">' +
+      '<div class="momento-etiqueta">' + rotulo + "</div>" +
+      '<div class="slot' + (travar && item ? " depois-travado" : "") + '">' + miolo + "</div>" +
+      (paraCrianca ? "" : '<button class="btn btn-calmo btn-p" data-escolher="' + tipo + '">Escolher</button>') +
+      "</div>";
+  };
+
+  return bloco("agora", agora, false) + bloco("depois", depois, travado && p.config.modo === "simples");
+}
+
+function htmlCartela(){
+  const p = perfil();
+  const meta = p.config.meta;
+  const fichas = Math.min(p.quadro.fichas, meta);
+  let bolinhas = "";
+  for (let i = 0; i < meta; i++){
+    const cheia = i < fichas;
+    bolinhas += '<div class="ficha' + (cheia ? " ficha-cheia" : "") + '" data-indice="' + i + '">' +
+      (cheia ? esc(p.config.selo) : "") + "</div>";
+  }
+  const faltam = meta - fichas;
+  const status = faltam <= 0
+    ? "Cartela cheia! Hora de trocar."
+    : "Faltam " + faltam + (faltam === 1 ? " ficha" : " fichas");
+  const saldo = p.config.modo === "cardapio"
+    ? '<div class="cartela-saldo">Saldo: ' + p.quadro.fichas + " fichas</div>"
+    : "";
+  return '<div class="cartela-titulo">Minhas fichas</div>' +
+    '<div class="fichas">' + bolinhas + "</div>" +
+    '<div class="cartela-status">' + status + "</div>" + saldo;
+}
+
+function recado(){
+  const p = perfil();
+  const meta = p.config.meta;
+  const f = p.quadro.fichas;
+  const depois = acharAcao(p.quadro.depois);
+  if (f >= meta) {
+    if (p.config.modo === "cardapio") return "Você encheu a cartela! Escolha o que quer trocar.";
+    return depois ? "Você conseguiu! Agora é hora de: " + depois.titulo + "." : "Você conseguiu! Cartela cheia.";
+  }
+  if (f === 0) return "Vamos começar. Cada tarefa concluída vale uma ficha.";
+  if (meta - f === 1) return "Falta só uma ficha!";
+  if (f >= meta / 2) return "Já passou da metade. Continue assim!";
+  return "Muito bem, você já ganhou " + f + (f === 1 ? " ficha." : " fichas.");
+}
+
+/* ============ renderização ============ */
+let ultimaFichaAnimada = -1;
+
+function pintarQuadro(){
+  const p = perfil();
+  $("quadroTerapeuta").innerHTML = htmlQuadro(false);
+  $("cartelaTerapeuta").innerHTML = htmlCartela();
+  $("recadoTerapeuta").textContent = recado();
+
+  $("quadroCrianca").innerHTML = htmlQuadro(true);
+  $("cartelaCrianca").innerHTML = htmlCartela();
+  $("recadoCrianca").textContent = recado();
+  $("nomeCrianca").textContent = p.nome;
+  $("avatarCrianca").textContent = p.avatar;
+
+  if (ultimaFichaAnimada >= 0){
+    document.querySelectorAll('.ficha[data-indice="' + ultimaFichaAnimada + '"]')
+      .forEach(el => el.classList.add("ficha-nova"));
+    ultimaFichaAnimada = -1;
+  }
+
+  const cheia = p.quadro.fichas >= p.config.meta;
+  $("btnTrocar").disabled = !cheia;
+  $("btnTrocarCrianca").disabled = !cheia;
+  $("btnTirarFicha").disabled = p.quadro.fichas <= 0;
+
+  const emSequencia = p.quadro.formato === "sequencia";
+  $("areaAgoraDepois").hidden = emSequencia;
+  $("areaSequencia").hidden = !emSequencia;
+  $("quadroCrianca").hidden = emSequencia;
+  $("passosCrianca").hidden = !emSequencia;
+  document.querySelectorAll("[data-modo-quadro]").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.modoQuadro === p.quadro.formato))
+  );
+  pintarPassos();
+}
+
+function pintarPerfis(){
+  $("selPerfil").innerHTML = estado.perfis
+    .map(p => '<option value="' + p.id + '"' + (p.id === estado.perfilAtivoId ? " selected" : "") + ">" + esc(p.avatar + " " + p.nome) + "</option>")
+    .join("");
+}
+
+function cartaoAcao(a, contexto){
+  const uso = a.uso === "agora" ? "Tarefa" : a.uso === "depois" ? "Reforçador" : "Tarefa ou reforçador";
+  const classeUso = a.uso === "depois" ? " etiqueta-reforcador" : "";
+  let botoes = "";
+  if (contexto === "album"){
+    botoes = '<button class="btn btn-calmo btn-p" data-editar-acao="' + a.id + '">Editar</button>' +
+             '<button class="btn btn-perigo btn-p" data-excluir-acao="' + a.id + '">Excluir</button>';
+  } else {
+    botoes = '<button class="btn btn-azul btn-p" data-usar="' + a.id + '">Usar</button>';
+  }
+  return '<article class="item">' +
+    figura(a, "item-figura") +
+    '<div class="item-nome">' + esc(a.titulo) + "</div>" +
+    (a.desc ? '<div class="item-desc">' + esc(a.desc) + "</div>" : "") +
+    '<div class="etiquetas">' +
+      (a.categoria ? '<span class="etiqueta">' + esc(a.categoria) + "</span>" : "") +
+      '<span class="etiqueta' + classeUso + '">' + uso + "</span>" +
+      (a.favorita ? '<span class="etiqueta">★</span>' : "") +
+    "</div>" +
+    '<div class="item-acoes">' + botoes + "</div>" +
+    "</article>";
+}
+
+function ordenar(lista){
+  return lista.slice().sort((a,b) =>
+    (Number(b.favorita) - Number(a.favorita)) || a.titulo.localeCompare(b.titulo, "pt-BR")
+  );
+}
+
+function pintarAlbum(){
+  const p = perfil();
+  const busca = $("buscaAcao").value.trim().toLowerCase();
+  const cat = $("filtroCategoria").value;
+
+  const categorias = [...new Set(p.acoes.map(a => a.categoria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  $("filtroCategoria").innerHTML = '<option value="">Todas as categorias</option>' +
+    categorias.map(c => '<option value="' + esc(c) + '"' + (c === cat ? " selected" : "") + ">" + esc(c) + "</option>").join("");
+  $("listaCategorias").innerHTML = categorias.map(c => '<option value="' + esc(c) + '">').join("");
+
+  const lista = ordenar(p.acoes).filter(a => {
+    const texto = (a.titulo + " " + (a.desc||"") + " " + (a.categoria||"")).toLowerCase();
+    return (!busca || texto.includes(busca)) && (!cat || a.categoria === cat);
+  });
+
+  $("gradeAcoes").innerHTML = lista.length
+    ? lista.map(a => cartaoAcao(a, "album")).join("")
+    : '<div class="vazio" style="grid-column:1/-1"><strong>Nenhuma ação encontrada</strong>Ajuste a busca ou toque em “Nova ação” para cadastrar.</div>';
+}
+
+function pintarCardapio(){
+  const lista = perfil().reforcadores.slice().sort((a,b) => a.custo - b.custo);
+  $("gradeReforcadores").innerHTML = lista.length
+    ? lista.map(r =>
+        '<article class="item">' +
+        figura(r, "item-figura") +
+        '<div class="item-nome">' + esc(r.titulo) + "</div>" +
+        '<div class="etiquetas"><span class="etiqueta etiqueta-custo">' + r.custo + " fichas</span></div>" +
+        '<div class="item-acoes">' +
+          '<button class="btn btn-calmo btn-p" data-editar-rf="' + r.id + '">Editar</button>' +
+          '<button class="btn btn-perigo btn-p" data-excluir-rf="' + r.id + '">Excluir</button>' +
+        "</div></article>"
+      ).join("")
+    : '<div class="vazio" style="grid-column:1/-1"><strong>Cardápio vazio</strong>Cadastre pelo menos um item para usar o modo de trocas.</div>';
+}
+
+function pintarRegistro(){
+  const p = perfil();
+  const reg = p.registro;
+  const de = hoje();
+  const doDia = reg.filter(r => new Date(r.ts).toISOString().slice(0,10) === de);
+  const fichasHoje = doDia.filter(r => r.tipo === "ficha").length;
+  const trocasHoje = doDia.filter(r => r.tipo === "troca").length;
+  const alvosHoje = doDia.filter(r => r.tipo === "alvo").length;
+  const sessoes = new Set(reg.filter(r => r.tipo === "sessao").map(r => new Date(r.ts).toISOString().slice(0,10))).size;
+
+  $("resumoRegistro").innerHTML =
+    bloco(fichasHoje, "Fichas hoje") +
+    bloco(alvosHoje, "Recusas hoje") +
+    bloco(trocasHoje, "Trocas hoje") +
+    bloco(sessoes, "Dias com sessão");
+
+  pintarGrafico();
+
+  function bloco(n, rot){
+    return '<div class="resumo-item"><div class="resumo-num">' + n + '</div><div class="resumo-rot">' + rot + "</div></div>";
+  }
+
+  const ultimos = reg.slice(-120).reverse();
+  $("linhaTempo").innerHTML = ultimos.length
+    ? ultimos.map(r =>
+        '<div class="evento evento-' + esc(r.tipo) + '">' +
+        '<span class="evento-hora">' + hora(r.ts) + "</span>" +
+        '<span class="evento-txt"><strong>' + esc(r.texto) + "</strong>" + dataHora(r.ts) + "</span></div>"
+      ).join("")
+    : '<div class="vazio"><strong>Nenhum registro ainda</strong>Os eventos aparecem aqui conforme você usa o quadro.</div>';
+}
+
+function pintarAjustes(){
+  const p = perfil();
+  $("selToque").innerHTML = Object.keys(TOQUES)
+    .map(k => '<option value="' + k + '">' + esc(TOQUES[k].nome) + "</option>").join("");
+  $("selToque").value = p.config.toque;
+  $("cfgNome").value = p.nome;
+  $("cfgAvatar").value = p.avatar;
+  $("cfgSelo").value = p.config.selo;
+  $("cfgModo").value = p.config.modo;
+  $("cfgSom").checked = !!p.config.som;
+  $("cfgVoz").checked = !!p.config.voz;
+  $("cfgContraste").checked = !!p.config.contraste;
+  $("cfgFonte").checked = !!p.config.fonteGrande;
+  document.body.classList.toggle("contraste", !!p.config.contraste);
+  document.body.classList.toggle("fonte-grande", !!p.config.fonteGrande);
+  $("cfgPin").checked = !!p.config.usarPin;
+  $("cfgPinValor").value = p.config.pin || "";
+  $("campoPin").hidden = !p.config.usarPin;
+
+  const opcoes = [];
+  for (let i = 1; i <= 12; i++) opcoes.push('<option value="' + i + '">' + i + " fichas</option>");
+  $("cfgMeta").innerHTML = opcoes.join("");
+  $("cfgMeta").value = String(p.config.meta);
+  $("pfMeta").innerHTML = opcoes.join("");
+  $("pfMeta").value = "5";
+}
+
+function pintarTudo(){
+  pintarPerfis();
+  pintarQuadro();
+  pintarAlbum();
+  pintarCardapio();
+  pintarRegistro();
+  pintarAjustes();
+}
+
+/* ============ abas ============ */
+document.querySelectorAll(".aba").forEach(botao => {
+  botao.addEventListener("click", () => {
+    document.querySelectorAll(".aba").forEach(b => b.setAttribute("aria-selected", String(b === botao)));
+    const alvo = botao.dataset.aba;
+    ["quadro","album","cardapio","registro","ajustes"].forEach(nome => {
+      $("painel" + nome[0].toUpperCase() + nome.slice(1)).hidden = nome !== alvo;
+    });
+  });
+});
+
+/* ============ fichas ============ */
+function darFicha(motivo){
+  const p = perfil();
+  const agora = acharAcao(p.quadro.agora);
+  const rotulo = (typeof motivo === "string" && motivo) ? motivo : (agora ? agora.titulo : "");
+  if (!rotulo){
+    aviso(p.quadro.formato === "sequencia"
+      ? "Monte a sequência de passos antes de dar a ficha."
+      : "Escolha primeiro a tarefa do campo AGORA.");
+    return;
+  }
+  const antes = p.quadro.fichas;
+  if (p.config.modo === "simples" && antes >= p.config.meta){
+    aviso("A cartela já está cheia. Faça a troca antes de continuar.");
+    return;
+  }
+  ultimaFichaAnimada = Math.min(antes, p.config.meta - 1);
+  p.quadro.fichas++;
+  registrar("ficha", "Ficha por: " + rotulo);
+  const completou = antes < p.config.meta && p.quadro.fichas >= p.config.meta;
+  tocar(completou ? "conquista" : "ficha");
+  salvar();
+  pintarQuadro();
+  pintarRegistro();
+  if (completou) mostrarFesta();
+}
+
+function tirarFicha(){
+  const p = perfil();
+  if (p.quadro.fichas <= 0) return;
+  p.quadro.fichas--;
+  registrar("desfeita", "Ficha desfeita (correção do terapeuta)");
+  salvar();
+  pintarQuadro();
+  pintarRegistro();
+  aviso("Ficha desfeita.");
+}
+
+function mostrarFesta(){
+  const p = perfil();
+  const depois = acharAcao(p.quadro.depois);
+  $("festaEmoji").innerHTML = svgPicto("estrela");
+  $("festaTitulo").textContent = "Muito bem!";
+  $("festaTexto").textContent = p.config.modo === "cardapio"
+    ? "Você encheu a cartela. Agora escolha o que quer trocar."
+    : depois ? "Você encheu a cartela. Agora chegou a hora de: " + depois.titulo + "." : "Você encheu a cartela!";
+  abrirFesta();
+  falar("Muito bem! Você conseguiu.");
+}
+$("btnFecharFesta").addEventListener("click", () => fecharFesta());
+
+/* ============ trocas ============ */
+function abrirTroca(){
+  const p = perfil();
+  if (p.quadro.fichas < p.config.meta){
+    aviso("A cartela ainda não está cheia.");
+    return;
+  }
+  if (p.config.modo === "simples"){
+    const depois = acharAcao(p.quadro.depois);
+    registrar("troca", "Reforçador entregue: " + (depois ? depois.titulo : "não definido"));
+    p.quadro.fichas = 0;
+    salvar();
+    pintarQuadro();
+    pintarRegistro();
+    aviso("Reforçador entregue. Cartela zerada para a próxima rodada.");
+    return;
+  }
+  const lista = p.reforcadores.slice().sort((a,b) => a.custo - b.custo);
+  $("dicaTroca").textContent = "Saldo atual: " + p.quadro.fichas + " fichas.";
+  $("gradeTroca").innerHTML = lista.length
+    ? lista.map(r => {
+        const pode = p.quadro.fichas >= r.custo;
+        return '<article class="item">' +
+          figura(r, "item-figura") +
+          '<div class="item-nome">' + esc(r.titulo) + "</div>" +
+          '<div class="etiquetas"><span class="etiqueta etiqueta-custo">' + r.custo + " fichas</span></div>" +
+          '<div class="item-acoes"><button class="btn btn-rosa btn-p" data-trocar="' + r.id + '"' + (pode ? "" : " disabled") + ">Trocar</button></div>" +
+          "</article>";
+      }).join("")
+    : '<div class="vazio" style="grid-column:1/-1"><strong>Cardápio vazio</strong>Cadastre itens na aba “Cardápio de trocas”.</div>';
+  $("dlgTroca").showModal();
+}
+
+/* ============ escolher ação para o quadro ============ */
+let alvoEscolha = null;
+
+function abrirEscolher(alvo){
+  alvoEscolha = alvo;
+  $("tituloEscolher").textContent = alvo === "agora" ? "O que fazer AGORA"
+    : alvo === "depois" ? "O que vem DEPOIS" : "Adicionar um passo";
+  $("dicaEscolher").textContent = alvo === "depois"
+    ? "Mostrando as ações marcadas como reforçador."
+    : "Mostrando as ações marcadas como tarefa.";
+  $("buscaEscolher").value = "";
+  pintarEscolher();
+  $("dlgEscolher").showModal();
+}
+
+function pintarEscolher(){
+  const busca = $("buscaEscolher").value.trim().toLowerCase();
+  const filtro = alvoEscolha === "depois" ? "depois" : "agora";
+  const lista = ordenar(perfil().acoes)
+    .filter(a => a.uso === "ambos" || a.uso === filtro)
+    .filter(a => !busca || (a.titulo + " " + (a.categoria||"")).toLowerCase().includes(busca));
+  $("gradeEscolher").innerHTML = lista.length
+    ? lista.map(a => cartaoAcao(a, "escolher")).join("")
+    : '<div class="vazio" style="grid-column:1/-1"><strong>Nada disponível aqui</strong>Cadastre uma ação e marque onde ela pode ser usada.</div>';
+}
+$("buscaEscolher").addEventListener("input", pintarEscolher);
+
+/* ============ formulário de ação ============ */
+let acaoEditando = null;
+let fotoAcao = "";
+let ilustAcao = "";
+
+function montarPicker(alvoId, selecionada){
+  const grupos = {};
+  Object.keys(ILUSTRACOES).forEach(k => {
+    const g = ILUSTRACOES[k].g;
+    (grupos[g] = grupos[g] || []).push(k);
+  });
+  let html = '<button type="button" data-picto="" aria-pressed="' + (!selecionada) + '" title="Sem ilustração" style="display:grid;place-items:center;font-size:.7rem;font-weight:800;color:var(--tinta-2)">nenhuma</button>';
+  Object.keys(grupos).forEach(g => {
+    html += '<div class="picker-grupo">' + esc(g) + "</div>";
+    html += grupos[g].map(k =>
+      '<button type="button" data-picto="' + k + '" aria-pressed="' + (k === selecionada) + '" title="' + esc(ILUSTRACOES[k].n) + '">' + svgPicto(k) + "</button>"
+    ).join("");
+  });
+  $(alvoId).innerHTML = html;
+}
+
+function abrirAcao(id){
+  acaoEditando = id || null;
+  const a = id ? acharAcao(id) : null;
+  $("tituloDlgAcao").textContent = a ? "Editar ação" : "Nova ação";
+  $("acTitulo").value = a ? a.titulo : "";
+  $("acDesc").value = a ? (a.desc || "") : "";
+  $("acCategoria").value = a ? (a.categoria || "") : "";
+  $("acUso").value = a ? a.uso : "agora";
+  $("acEmoji").value = a ? (a.emoji || "") : "";
+  $("acFavorita").checked = a ? !!a.favorita : false;
+  $("acFoto").value = "";
+  fotoAcao = a ? (a.foto || "") : "";
+  ilustAcao = a ? (a.ilustracao || "") : "";
+  montarPicker("pickerAcao", ilustAcao);
+  atualizarPreVisual();
+  $("dlgAcao").showModal();
+}
+
+function atualizarPreVisual(){
+  const alvo = $("acPreVisual");
+  let html;
+  if (fotoAcao) html = '<img class="pre-visual" id="acPreVisual" src="' + fotoAcao + '" alt="">';
+  else if (ilustAcao) html = '<div class="pre-visual" id="acPreVisual" style="padding:0;overflow:hidden;background:transparent">' + svgPicto(ilustAcao) + "</div>";
+  else html = '<div class="pre-visual" id="acPreVisual">' + esc($("acEmoji").value || "🖼️") + "</div>";
+  alvo.outerHTML = html;
+  $("btnTirarFoto").hidden = !fotoAcao && !ilustAcao;
+}
+$("acEmoji").addEventListener("input", () => { if (!fotoAcao && !ilustAcao) atualizarPreVisual(); });
+$("btnTirarFoto").addEventListener("click", () => {
+  fotoAcao = ""; ilustAcao = ""; $("acFoto").value = "";
+  montarPicker("pickerAcao", "");
+  atualizarPreVisual();
+});
+
+$("acFoto").addEventListener("change", async e => {
+  const arq = e.target.files[0];
+  if (!arq) return;
+  try {
+    fotoAcao = await reduzirImagem(arq, 460);
+    atualizarPreVisual();
+  } catch(err){
+    aviso("Não foi possível usar esta imagem.");
+  }
+});
+
+$("frmAcao").addEventListener("submit", e => {
+  e.preventDefault();
+  const p = perfil();
+  const dados = {
+    titulo: $("acTitulo").value.trim(),
+    desc: $("acDesc").value.trim(),
+    categoria: $("acCategoria").value.trim() || "Sem categoria",
+    uso: $("acUso").value,
+    emoji: $("acEmoji").value.trim() || "🖼️",
+    ilustracao: ilustAcao,
+    foto: fotoAcao,
+    favorita: $("acFavorita").checked
+  };
+  if (!dados.titulo){ aviso("Dê um nome à ação."); return; }
+
+  if (acaoEditando){
+    Object.assign(acharAcao(acaoEditando), dados);
+  } else {
+    p.acoes.push(Object.assign({ id: uid() }, dados));
+  }
+  if (salvar()){
+    $("dlgAcao").close();
+    pintarAlbum();
+    pintarQuadro();
+    aviso(acaoEditando ? "Ação atualizada." : "Ação adicionada ao álbum.");
+  }
+});
+
+/* ============ formulário de reforçador ============ */
+let rfEditando = null;
+let fotoRf = "";
+let ilustRf = "";
+
+function abrirReforcador(id){
+  rfEditando = id || null;
+  const r = id ? perfil().reforcadores.find(x => x.id === id) : null;
+  $("tituloDlgReforcador").textContent = r ? "Editar item do cardápio" : "Novo item do cardápio";
+  $("rfTitulo").value = r ? r.titulo : "";
+  $("rfEmoji").value = r ? (r.emoji || "") : "";
+  $("rfCusto").value = r ? r.custo : 5;
+  $("rfFoto").value = "";
+  fotoRf = r ? (r.foto || "") : "";
+  ilustRf = r ? (r.ilustracao || "") : "";
+  montarPicker("pickerRf", ilustRf);
+  atualizarPreVisualRf();
+  $("dlgReforcador").showModal();
+}
+
+function atualizarPreVisualRf(){
+  const alvo = $("rfPreVisual");
+  let html;
+  if (fotoRf) html = '<img class="pre-visual" id="rfPreVisual" src="' + fotoRf + '" alt="">';
+  else if (ilustRf) html = '<div class="pre-visual" id="rfPreVisual" style="padding:0;overflow:hidden;background:transparent">' + svgPicto(ilustRf) + "</div>";
+  else html = '<div class="pre-visual" id="rfPreVisual">' + esc($("rfEmoji").value || "🎁") + "</div>";
+  alvo.outerHTML = html;
+  $("btnTirarFotoRf").hidden = !fotoRf && !ilustRf;
+}
+$("rfEmoji").addEventListener("input", () => { if (!fotoRf && !ilustRf) atualizarPreVisualRf(); });
+$("btnTirarFotoRf").addEventListener("click", () => {
+  fotoRf = ""; ilustRf = ""; $("rfFoto").value = "";
+  montarPicker("pickerRf", "");
+  atualizarPreVisualRf();
+});
+
+$("rfFoto").addEventListener("change", async e => {
+  const arq = e.target.files[0];
+  if (!arq) return;
+  try { fotoRf = await reduzirImagem(arq, 460); atualizarPreVisualRf(); }
+  catch(err){ aviso("Não foi possível usar esta imagem."); }
+});
+
+$("frmReforcador").addEventListener("submit", e => {
+  e.preventDefault();
+  const p = perfil();
+  const dados = {
+    titulo: $("rfTitulo").value.trim(),
+    emoji: $("rfEmoji").value.trim() || "🎁",
+    ilustracao: ilustRf,
+    foto: fotoRf,
+    custo: Math.max(1, Number($("rfCusto").value) || 1)
+  };
+  if (!dados.titulo){ aviso("Dê um nome ao item."); return; }
+  if (rfEditando){
+    Object.assign(p.reforcadores.find(x => x.id === rfEditando), dados);
+  } else {
+    p.reforcadores.push(Object.assign({ id: uid() }, dados));
+  }
+  if (salvar()){
+    $("dlgReforcador").close();
+    pintarCardapio();
+    aviso(rfEditando ? "Item atualizado." : "Item adicionado ao cardápio.");
+  }
+});
+
+/* ============ perfis ============ */
+$("frmPerfil").addEventListener("submit", e => {
+  e.preventDefault();
+  const p = novoPerfil($("pfNome").value.trim(), $("pfAvatar").value.trim() || "🦖", Number($("pfMeta").value));
+  estado.perfis.push(p);
+  estado.perfilAtivoId = p.id;
+  if (salvar()){
+    $("dlgPerfil").close();
+    e.target.reset();
+    pintarTudo();
+    aviso("Criança cadastrada.");
+  }
+});
+
+$("selPerfil").addEventListener("change", e => {
+  estado.perfilAtivoId = e.target.value;
+  salvar();
+  pintarTudo();
+});
+
+$("btnExcluirPerfil").addEventListener("click", () => {
+  if (estado.perfis.length === 1){
+    aviso("É preciso manter pelo menos uma criança cadastrada.");
+    return;
+  }
+  const p = perfil();
+  if (!confirm("Excluir " + p.nome + "? O álbum, o cardápio e todo o registro desta criança serão apagados.")) return;
+  estado.perfis = estado.perfis.filter(x => x.id !== p.id);
+  estado.perfilAtivoId = estado.perfis[0].id;
+  salvar();
+  pintarTudo();
+  aviso("Criança excluída.");
+});
+
+/* ============ ajustes ============ */
+$("cfgPin").addEventListener("change", e => { $("campoPin").hidden = !e.target.checked; });
+
+$("btnSalvarAjustes").addEventListener("click", () => {
+  const p = perfil();
+  const nome = $("cfgNome").value.trim();
+  if (!nome){ aviso("O nome não pode ficar vazio."); return; }
+  if ($("cfgPin").checked && !/^\d{4}$/.test($("cfgPinValor").value)){
+    aviso("A senha precisa ter 4 dígitos.");
+    return;
+  }
+  p.nome = nome;
+  p.avatar = $("cfgAvatar").value.trim() || "🦖";
+  p.config.meta = Number($("cfgMeta").value);
+  p.config.selo = $("cfgSelo").value;
+  p.config.modo = $("cfgModo").value;
+  p.config.som = $("cfgSom").checked;
+  p.config.voz = $("cfgVoz").checked;
+  p.config.contraste = $("cfgContraste").checked;
+  p.config.fonteGrande = $("cfgFonte").checked;
+  p.config.usarPin = $("cfgPin").checked;
+  p.config.pin = $("cfgPinValor").value;
+  p.quadro.fichas = Math.min(p.quadro.fichas, p.config.meta);
+  if (salvar()){
+    pintarTudo();
+    aviso("Ajustes salvos.");
+  }
+});
+
+/* ============ sessão e registro ============ */
+$("btnNovaSessao").addEventListener("click", () => {
+  const p = perfil();
+  if (!confirm("Iniciar uma nova sessão? A cartela volta para zero.")) return;
+  p.quadro.fichas = 0;
+  registrar("sessao", "Nova sessão iniciada");
+  salvar();
+  pintarQuadro();
+  pintarRegistro();
+  aviso("Nova sessão iniciada.");
+});
+
+$("btnLimparRegistro").addEventListener("click", () => {
+  if (!confirm("Apagar todo o registro de " + perfil().nome + "? Baixe a planilha antes, se precisar guardar.")) return;
+  perfil().registro = [];
+  salvar();
+  pintarRegistro();
+  aviso("Registro apagado.");
+});
+
+function baixar(nome, conteudo, tipo){
+  const blob = new Blob([conteudo], { type: tipo });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url; link.download = nome;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$("btnExportarCsv").addEventListener("click", () => {
+  const p = perfil();
+  if (!p.registro.length){ aviso("Ainda não há registros para exportar."); return; }
+  const linhas = [["Data","Hora","Criança","Tipo","Descrição"]];
+  p.registro.forEach(r => {
+    const d = new Date(r.ts);
+    linhas.push([
+      d.toLocaleDateString("pt-BR"),
+      d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),
+      p.nome, r.tipo, r.texto
+    ]);
+  });
+  const csv = "\uFEFF" + linhas
+    .map(l => l.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(";"))
+    .join("\r\n");
+  baixar("registro-" + p.nome.replace(/\s+/g,"-").toLowerCase() + "-" + hoje() + ".csv", csv, "text/csv;charset=utf-8");
+  aviso("Planilha baixada.");
+});
+
+$("btnExportarTudo").addEventListener("click", () => {
+  baixar("caminho-da-conquista-backup-" + hoje() + ".json", JSON.stringify(estado, null, 2), "application/json");
+  aviso("Cópia de segurança salva.");
+});
+
+$("arqImportar").addEventListener("change", e => {
+  const arq = e.target.files[0];
+  if (!arq) return;
+  const leitor = new FileReader();
+  leitor.onload = () => {
+    try {
+      const dado = migrar(JSON.parse(leitor.result));
+      if (!confirm("Restaurar esta cópia? Os dados atuais deste dispositivo serão substituídos.")) return;
+      estado = dado;
+      salvar();
+      pintarTudo();
+      aviso("Cópia restaurada.");
+    } catch(err){
+      aviso("Arquivo inválido. Use um backup gerado pelo próprio aplicativo.");
+    } finally {
+      e.target.value = "";
+    }
+  };
+  leitor.readAsText(arq);
+});
+
+$("btnApagarTudo").addEventListener("click", () => {
+  if (!confirm("Apagar TODOS os dados de TODAS as crianças neste dispositivo? Esta ação não pode ser desfeita.")) return;
+  if (!confirm("Confirme mais uma vez: tudo será apagado.")) return;
+  localStorage.removeItem(CHAVE);
+  estado = estadoInicial();
+  salvar();
+  pintarTudo();
+  aviso("Todos os dados foram apagados.");
+});
+
+/* ============ temporizador e cronômetro ============ */
+const timer = { modo:"regressivo", total:0, decorrido:0, intervalo:null };
+
+function segundosDosCampos(){
+  const m = Math.min(99, Math.max(0, Number($("minutosTimer").value) || 0));
+  const s = Math.min(59, Math.max(0, Number($("segundosTimer").value) || 0));
+  return m * 60 + s;
+}
+
+function porCampos(segundos){
+  $("minutosTimer").value = Math.floor(segundos / 60);
+  $("segundosTimer").value = segundos % 60;
+}
+
+function formatarTempo(seg){
+  seg = Math.max(0, Math.round(seg));
+  const m = String(Math.floor(seg / 60)).padStart(2,"0");
+  const s = String(seg % 60).padStart(2,"0");
+  return m + ":" + s;
+}
+
+function rodando(){ return timer.intervalo !== null; }
+
+function pintarTimer(){
+  const livre = timer.modo === "progressivo" && timer.total === 0;
+  const mostrado = timer.modo === "regressivo"
+    ? Math.max(0, timer.total - timer.decorrido)
+    : timer.decorrido;
+
+  let pct;
+  if (livre) pct = ((timer.decorrido % 60) / 60) * 100;
+  else pct = timer.total ? Math.min(100, (timer.decorrido / timer.total) * 100) : 0;
+
+  const texto = formatarTempo(mostrado);
+  $("valorTimer").textContent = texto;
+  $("valorTimerCrianca").textContent = texto;
+  [$("anelTimer"), $("anelTimerCrianca")].forEach(anel => {
+    anel.style.setProperty("--pct", pct);
+    anel.classList.toggle("timer-anel-livre", livre);
+  });
+  $("timerCrianca").hidden = !(rodando() || timer.decorrido > 0);
+}
+
+function trocarModoTimer(modo){
+  if (rodando()) pausarTimer(true);
+  timer.modo = modo;
+  timer.decorrido = 0;
+  timer.total = segundosDosCampos();
+  document.querySelectorAll("[data-modo-timer]").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.modoTimer === modo))
+  );
+  $("btnIniciarTimer").textContent = "▶ Iniciar";
+  pintarTimer();
+}
+
+function iniciarTimer(){
+  if (rodando()) return;
+  const alvo = segundosDosCampos();
+  if (timer.modo === "regressivo" && alvo === 0){
+    aviso("Defina minutos ou segundos antes de iniciar.");
+    return;
+  }
+  if (timer.decorrido === 0 || timer.total !== alvo){
+    timer.total = alvo;
+    if (timer.decorrido >= alvo && timer.modo === "regressivo") timer.decorrido = 0;
+  }
+  motorAudio(); /* libera o áudio no primeiro toque do usuário */
+  $("btnIniciarTimer").textContent = "▶ Continuar";
+  const rotulo = timer.modo === "regressivo"
+    ? "Temporizador de " + formatarTempo(timer.total) + " iniciado"
+    : timer.total ? "Cronômetro até " + formatarTempo(timer.total) + " iniciado" : "Cronômetro livre iniciado";
+  registrar("tarefa", rotulo);
+  salvar();
+  pintarTimer();
+  timer.intervalo = setInterval(() => {
+    timer.decorrido++;
+    const acabou = timer.total > 0 && timer.decorrido >= timer.total;
+    pintarTimer();
+    if (acabou) finalizarTimer();
+  }, 1000);
+}
+
+function pausarTimer(silencioso){
+  clearInterval(timer.intervalo);
+  timer.intervalo = null;
+  pintarTimer();
+  if (!silencioso && timer.decorrido > 0){
+    registrar("tarefa", (timer.modo === "regressivo" ? "Temporizador" : "Cronômetro") + " pausado em " + formatarTempo(timer.decorrido));
+    salvar();
+    pintarRegistro();
+    aviso("Pausado em " + formatarTempo(timer.decorrido) + ".");
+  }
+}
+
+function zerarTimer(){
+  pausarTimer(true);
+  if (timer.decorrido > 0){
+    registrar("tarefa", (timer.modo === "regressivo" ? "Temporizador" : "Cronômetro") + " zerado após " + formatarTempo(timer.decorrido));
+    salvar();
+    pintarRegistro();
+  }
+  timer.decorrido = 0;
+  timer.total = segundosDosCampos();
+  $("btnIniciarTimer").textContent = "▶ Iniciar";
+  pintarTimer();
+  aviso("Contagem zerada.");
+}
+
+function finalizarTimer(){
+  pausarTimer(true);
+  tocarToque(false);
+  const tempo = formatarTempo(timer.total);
+  registrar("tarefa", (timer.modo === "regressivo" ? "Temporizador" : "Cronômetro") + " concluído: " + tempo);
+  salvar();
+  pintarRegistro();
+  $("festaEmoji").innerHTML = svgPicto("esperar");
+  $("festaTitulo").textContent = timer.modo === "regressivo" ? "O tempo acabou" : "Muito bem!";
+  $("festaTexto").textContent = timer.modo === "regressivo"
+    ? "Agora vamos para a próxima atividade."
+    : "Você se manteve na atividade por " + tempo + ".";
+  abrirFesta(timer.modo === "progressivo");
+  $("btnIniciarTimer").textContent = "▶ Iniciar";
+}
+
+document.querySelectorAll("[data-modo-timer]").forEach(b =>
+  b.addEventListener("click", () => trocarModoTimer(b.dataset.modoTimer))
+);
+
+document.querySelectorAll("[data-atalho]").forEach(b =>
+  b.addEventListener("click", () => {
+    porCampos(Number(b.dataset.atalho));
+    if (!rodando()){ timer.decorrido = 0; timer.total = segundosDosCampos(); pintarTimer(); }
+  })
+);
+
+["minutosTimer","segundosTimer"].forEach(id =>
+  $(id).addEventListener("input", () => {
+    if (rodando()) return;
+    timer.decorrido = 0;
+    timer.total = segundosDosCampos();
+    $("btnIniciarTimer").textContent = "▶ Iniciar";
+    pintarTimer();
+  })
+);
+
+$("selToque").addEventListener("change", e => {
+  perfil().config.toque = e.target.value;
+  salvar();
+  tocarToque(true);
+});
+$("btnOuvirToque").addEventListener("click", () => tocarToque(true));
+
+$("btnIniciarTimer").addEventListener("click", iniciarTimer);
+$("btnPausarTimer").addEventListener("click", () => pausarTimer(false));
+$("btnZerarTimer").addEventListener("click", zerarTimer);
+
+/* ============ modo criança ============ */
+function entrarModoCrianca(){
+  pintarQuadro();
+  $("modoCrianca").hidden = false;
+  if (document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}
+
+function sairModoCrianca(){
+  const p = perfil();
+  if (p.config.usarPin && /^\d{4}$/.test(p.config.pin)){
+    $("pinDigitado").value = "";
+    $("dlgPin").showModal();
+    return;
+  }
+  fecharModoCrianca();
+}
+
+function fecharModoCrianca(){
+  $("modoCrianca").hidden = true;
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+
+$("btnModoCrianca").addEventListener("click", entrarModoCrianca);
+$("btnSairCrianca").addEventListener("click", sairModoCrianca);
+$("btnFichaCrianca").addEventListener("click", darFicha);
+$("btnTrocarCrianca").addEventListener("click", abrirTroca);
+
+$("frmPin").addEventListener("submit", e => {
+  e.preventDefault();
+  if ($("pinDigitado").value === perfil().config.pin){
+    $("dlgPin").close();
+    fecharModoCrianca();
+  } else {
+    aviso("Senha incorreta.");
+  }
+});
+
+/* ============ botões do quadro ============ */
+$("btnFicha").addEventListener("click", darFicha);
+$("btnTirarFicha").addEventListener("click", tirarFicha);
+$("btnTrocar").addEventListener("click", abrirTroca);
+$("btnNovoPerfil").addEventListener("click", () => $("dlgPerfil").showModal());
+$("btnNovaAcao").addEventListener("click", () => abrirAcao(null));
+$("btnNovoReforcador").addEventListener("click", () => abrirReforcador(null));
+$("buscaAcao").addEventListener("input", pintarAlbum);
+$("filtroCategoria").addEventListener("change", pintarAlbum);
+
+/* ============ delegação de cliques ============ */
+document.addEventListener("click", e => {
+  const fechar = e.target.closest("[data-fechar]");
+  if (fechar){ $(fechar.dataset.fechar).close(); return; }
+
+  const escolher = e.target.closest("[data-escolher]");
+  if (escolher){ abrirEscolher(escolher.dataset.escolher); return; }
+
+  const usar = e.target.closest("[data-usar]");
+  if (usar){
+    const p = perfil();
+    const a = acharAcao(usar.dataset.usar);
+    if (alvoEscolha === "passo"){
+      p.quadro.passos.push({ id: usar.dataset.usar, feito: false });
+      registrar("tarefa", "Passo adicionado: " + (a ? a.titulo : ""));
+      aviso("Passo adicionado à sequência.");
+    } else {
+      p.quadro[alvoEscolha] = usar.dataset.usar;
+      registrar("tarefa", (alvoEscolha === "agora" ? "AGORA: " : "DEPOIS: ") + (a ? a.titulo : ""));
+      aviso("Definido no campo " + (alvoEscolha === "agora" ? "AGORA" : "DEPOIS") + ".");
+      if (alvoEscolha === "agora" && a) falar("Agora, " + a.titulo);
+    }
+    salvar();
+    pintarQuadro();
+    pintarRegistro();
+    $("dlgEscolher").close();
+    return;
+  }
+
+  const editarAcao = e.target.closest("[data-editar-acao]");
+  if (editarAcao){ abrirAcao(editarAcao.dataset.editarAcao); return; }
+
+  const excluirAcao = e.target.closest("[data-excluir-acao]");
+  if (excluirAcao){
+    const p = perfil();
+    const a = acharAcao(excluirAcao.dataset.excluirAcao);
+    if (!a || !confirm('Excluir a ação "' + a.titulo + '"?')) return;
+    p.acoes = p.acoes.filter(x => x.id !== a.id);
+    if (p.quadro.agora === a.id) p.quadro.agora = null;
+    if (p.quadro.depois === a.id) p.quadro.depois = null;
+    salvar(); pintarAlbum(); pintarQuadro();
+    aviso("Ação excluída.");
+    return;
+  }
+
+  const editarRf = e.target.closest("[data-editar-rf]");
+  if (editarRf){ abrirReforcador(editarRf.dataset.editarRf); return; }
+
+  const excluirRf = e.target.closest("[data-excluir-rf]");
+  if (excluirRf){
+    const p = perfil();
+    const r = p.reforcadores.find(x => x.id === excluirRf.dataset.excluirRf);
+    if (!r || !confirm('Excluir "' + r.titulo + '" do cardápio?')) return;
+    p.reforcadores = p.reforcadores.filter(x => x.id !== r.id);
+    salvar(); pintarCardapio();
+    aviso("Item excluído.");
+    return;
+  }
+
+  const trocar = e.target.closest("[data-trocar]");
+  if (trocar){
+    const p = perfil();
+    const r = p.reforcadores.find(x => x.id === trocar.dataset.trocar);
+    if (!r || p.quadro.fichas < r.custo) return;
+    p.quadro.fichas -= r.custo;
+    registrar("troca", "Trocou " + r.custo + " fichas por: " + r.titulo);
+    tocar("conquista");
+    salvar();
+    pintarQuadro(); pintarRegistro();
+    $("dlgTroca").close();
+    aviso("Troca registrada: " + r.titulo);
+    return;
+  }
+});
+
+/* ============ comemoração ============ */
+const CORES_FESTA = ["#0E6FA3","#D81B60","#FBBC2E","#B5D56A","#5D8A20","#0A4D72"];
+function semMovimento(){ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+
+function svgBalao(cor){
+  return '<svg viewBox="0 0 76 118" width="76" height="118" aria-hidden="true">' +
+    '<ellipse cx="38" cy="42" rx="30" ry="38" fill="' + cor + '"/>' +
+    '<ellipse cx="27" cy="29" rx="7" ry="12" fill="#FFFFFF" opacity=".35"/>' +
+    '<path d="M32 78 L38 88 L44 78 Z" fill="' + cor + '"/>' +
+    '<path d="M38 88 Q29 97 38 106 Q47 114 38 118" fill="none" stroke="' + cor + '" stroke-width="2.5" stroke-linecap="round"/></svg>';
+}
+
+function soltarConfete(){
+  const ceu = $("festaCeu");
+  ceu.innerHTML = "";
+  if (semMovimento()) return;
+  let html = "";
+  for (let i = 0; i < 72; i++){
+    const cor = CORES_FESTA[i % CORES_FESTA.length];
+    const larg = 8 + Math.random() * 9;
+    const alt = larg * (1.1 + Math.random());
+    html += '<i class="confete" style="left:' + (Math.random()*100).toFixed(2) + "%;width:" + larg.toFixed(0) +
+      "px;height:" + alt.toFixed(0) + "px;background:" + cor + ";border-radius:" + (Math.random() > .7 ? "50%" : "3px") +
+      ";animation:cair " + (2.6 + Math.random()*2.3).toFixed(2) + "s linear " + (Math.random()*1.7).toFixed(2) + 's forwards"></i>';
+  }
+  [5,21,37,55,73,89].forEach((x, i) => {
+    html += '<span class="balao" style="left:' + x + "%;animation:subir " + (5.4 + i*0.55).toFixed(1) +
+      "s ease-in " + (i*0.32).toFixed(2) + 's forwards">' + svgBalao(CORES_FESTA[i % 4]) + "</span>";
+  });
+  ceu.innerHTML = html;
+}
+
+function abrirFesta(){
+  $("festa").hidden = false;
+  soltarConfete();
+}
+
+function fecharFesta(){
+  $("festa").hidden = true;
+  $("festaCeu").innerHTML = "";
+}
+
+/* ============ narração ============ */
+function falar(texto){
+  const p = perfil();
+  if (!p || !p.config.voz || !texto || !window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel();
+    const fala = new SpeechSynthesisUtterance(String(texto));
+    fala.lang = "pt-BR";
+    fala.rate = 0.95;
+    fala.pitch = 1.05;
+    speechSynthesis.speak(fala);
+  } catch(e){}
+}
+
+/* ============ sequência de passos ============ */
+function pintarPassos(){
+  const p = perfil();
+  const passos = p.quadro.passos;
+  const proximo = passos.findIndex(x => !x.feito);
+
+  const cartoes = passos.map((passo, i) => {
+    const a = acharAcao(passo.id);
+    if (!a) return "";
+    return '<div class="passo' + (passo.feito ? " passo-feito" : "") + (i === proximo ? " passo-atual" : "") +
+      '" data-passo="' + i + '" role="button" tabindex="0" aria-pressed="' + !!passo.feito + '">' +
+      '<span class="passo-num">' + (i+1) + "</span>" +
+      figura(a, "passo-figura") +
+      '<span class="passo-nome">' + esc(a.titulo) + "</span></div>";
+  }).join("");
+
+  $("passosTerapeuta").innerHTML = cartoes ||
+    '<div class="vazio" style="flex:1"><strong>Nenhum passo ainda</strong>Toque em “Adicionar passo” para montar a análise de tarefa.</div>';
+  $("passosCrianca").innerHTML = cartoes ||
+    '<div class="vazio" style="flex:1"><strong>Sequência vazia</strong>Peça ao adulto para montar os passos.</div>';
+}
+
+function alternarPasso(i){
+  const p = perfil();
+  const passo = p.quadro.passos[i];
+  if (!passo) return;
+  const a = acharAcao(passo.id);
+  passo.feito = !passo.feito;
+  if (passo.feito){
+    tocar("ficha");
+    registrar("tarefa", "Passo concluído: " + (a ? a.titulo : ""));
+  }
+  const completou = p.quadro.passos.length > 0 && p.quadro.passos.every(x => x.feito);
+  salvar();
+  pintarQuadro();
+  pintarRegistro();
+  if (completou){
+    registrar("tarefa", "Sequência concluída");
+    darFicha("sequência concluída");
+  } else if (passo.feito){
+    const prox = p.quadro.passos.find(x => !x.feito);
+    const acaoProx = prox ? acharAcao(prox.id) : null;
+    if (acaoProx) falar("Agora, " + acaoProx.titulo);
+  }
+}
+
+document.querySelectorAll("[data-modo-quadro]").forEach(b =>
+  b.addEventListener("click", () => {
+    perfil().quadro.formato = b.dataset.modoQuadro;
+    salvar();
+    pintarQuadro();
+  })
+);
+
+$("btnAddPasso").addEventListener("click", () => abrirEscolher("passo"));
+
+$("btnReiniciarPassos").addEventListener("click", () => {
+  perfil().quadro.passos.forEach(x => x.feito = false);
+  salvar();
+  pintarQuadro();
+  aviso("Passos reiniciados.");
+});
+
+$("btnLimparPassos").addEventListener("click", () => {
+  if (!perfil().quadro.passos.length) return;
+  if (!confirm("Remover todos os passos da sequência?")) return;
+  perfil().quadro.passos = [];
+  salvar();
+  pintarQuadro();
+  aviso("Sequência limpa.");
+});
+
+/* ============ registro de comportamento-alvo ============ */
+$("btnRegistrarAlvo").addEventListener("click", () => {
+  const p = perfil();
+  const agora = acharAcao(p.quadro.agora);
+  const contexto = p.quadro.formato === "sequencia" ? "sequência de passos" : (agora ? agora.titulo : "atividade não definida");
+  registrar("alvo", "Recusa ou fuga em: " + contexto);
+  salvar();
+  pintarRegistro();
+  aviso("Recusa registrada. Nenhuma ficha foi retirada.");
+});
+
+/* ============ gráfico de evolução ============ */
+function pintarGrafico(){
+  const p = perfil();
+  const dias = [];
+  const mapa = {};
+  for (let i = 13; i >= 0; i--){
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const item = {
+      chave: d.toISOString().slice(0,10),
+      rot: String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0"),
+      fichas: 0, alvos: 0
+    };
+    dias.push(item);
+    mapa[item.chave] = item;
+  }
+  p.registro.forEach(r => {
+    const k = new Date(r.ts).toISOString().slice(0,10);
+    if (!mapa[k]) return;
+    if (r.tipo === "ficha") mapa[k].fichas++;
+    if (r.tipo === "alvo") mapa[k].alvos++;
+  });
+
+  const temDados = dias.some(d => d.fichas || d.alvos);
+  if (!temDados){
+    $("graficoEvolucao").innerHTML =
+      '<div class="vazio"><strong>Sem dados nos últimos 14 dias</strong>O gráfico aparece assim que você começar a dar fichas.</div>';
+    return;
+  }
+
+  const esq = 42, topo = 16, larg = 610, altura = 168;
+  const max = Math.max(4, ...dias.map(d => Math.max(d.fichas, d.alvos)));
+  const fatia = larg / dias.length;
+  let svg = '<svg viewBox="0 0 680 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fichas e recusas nos últimos 14 dias">';
+
+  for (let g = 0; g <= 4; g++){
+    const y = topo + altura - (altura * g / 4);
+    svg += '<line x1="' + esq + '" y1="' + y.toFixed(1) + '" x2="' + (esq+larg) + '" y2="' + y.toFixed(1) +
+      '" stroke="#DBE7EE" stroke-width="1"/>' +
+      '<text x="' + (esq-8) + '" y="' + (y+4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#5A7484" font-family="Arial">' +
+      Math.round(max*g/4) + "</text>";
+  }
+
+  dias.forEach((d, i) => {
+    const centro = esq + i*fatia + fatia/2;
+    const hF = (d.fichas / max) * altura;
+    const hA = (d.alvos / max) * altura;
+    if (d.fichas) svg += '<rect x="' + (centro-15).toFixed(1) + '" y="' + (topo+altura-hF).toFixed(1) +
+      '" width="13" height="' + hF.toFixed(1) + '" rx="3" fill="#B5D56A"/>';
+    if (d.alvos) svg += '<rect x="' + (centro+2).toFixed(1) + '" y="' + (topo+altura-hA).toFixed(1) +
+      '" width="13" height="' + hA.toFixed(1) + '" rx="3" fill="#FBBC2E"/>';
+    if (i % 2 === 0) svg += '<text x="' + centro.toFixed(1) + '" y="' + (topo+altura+18) +
+      '" text-anchor="middle" font-size="10" fill="#5A7484" font-family="Arial">' + d.rot + "</text>";
+  });
+
+  svg += '<line x1="' + esq + '" y1="' + (topo+altura) + '" x2="' + (esq+larg) + '" y2="' + (topo+altura) +
+    '" stroke="#5A7484" stroke-width="1.5"/></svg>';
+
+  $("graficoEvolucao").innerHTML = svg +
+    '<div class="legenda"><span><i style="background:#B5D56A"></i>Fichas ganhas</span>' +
+    '<span><i style="background:#FBBC2E"></i>Recusas registradas</span></div>';
+}
+
+/* ============ folha para imprimir ============ */
+function montarFolha(){
+  const p = perfil();
+  const blocoFolha = (rotulo, item) =>
+    '<div class="folha-bloco"><h4>' + rotulo + "</h4>" +
+    (item
+      ? figura(item, "folha-figura") + '<div style="font-weight:900;font-size:1.05rem;margin-top:10px">' + esc(item.titulo) + "</div>"
+      : '<p style="color:#5A7484;font-size:.86rem;margin-top:40px">Cole aqui a figura combinada.</p>') +
+    "</div>";
+
+  let fichas = "";
+  for (let i = 0; i < p.config.meta; i++) fichas += '<div class="folha-ficha"></div>';
+
+  const passos = p.quadro.passos.map((x, i) => {
+    const a = acharAcao(x.id);
+    return a ? '<div class="folha-bloco" style="min-height:170px"><h4>PASSO ' + (i+1) + "</h4>" +
+      figura(a, "folha-figura") + '<div style="font-weight:800;margin-top:8px;font-size:.92rem">' + esc(a.titulo) + "</div></div>" : "";
+  }).join("");
+
+  $("folhaImpressao").innerHTML =
+    '<h1 class="folha-titulo">Caminho da Conquista — ' + esc(p.nome) + "</h1>" +
+    '<p class="folha-sub">Cartela de ' + p.config.meta + " fichas · gerado em " + new Date().toLocaleDateString("pt-BR") + "</p>" +
+    '<div class="folha-blocos">' + blocoFolha("AGORA", acharAcao(p.quadro.agora)) + blocoFolha("DEPOIS", acharAcao(p.quadro.depois)) + "</div>" +
+    '<div class="folha-bloco" style="min-height:auto"><h4>MINHAS FICHAS</h4><div class="folha-fichas">' + fichas + "</div></div>" +
+    (passos ? '<h3 style="color:#0E6FA3;margin:22px 0 10px">Sequência de passos</h3><div class="folha-blocos">' + passos + "</div>" : "") +
+    '<p class="folha-rodape">Recurso de apoio visual fundamentado na Análise do Comportamento · Nicolly Sperandio · @psicologanicolly</p>';
+}
+
+$("btnFolhaCartela").addEventListener("click", () => {
+  montarFolha();
+  document.body.classList.add("imprimindo-folha");
+  setTimeout(() => window.print(), 80);
+});
+$("btnImprimirTela").addEventListener("click", () => window.print());
+window.addEventListener("afterprint", () => document.body.classList.remove("imprimindo-folha"));
+
+/* ============ seletor de ilustrações e passos ============ */
+document.addEventListener("click", e => {
+  const opcao = e.target.closest("[data-picto]");
+  if (opcao && opcao.closest(".picker")){
+    const caixa = opcao.closest(".picker").id;
+    const chave = opcao.dataset.picto;
+    if (caixa === "pickerAcao"){
+      ilustAcao = chave;
+      if (chave) fotoAcao = "";
+      montarPicker("pickerAcao", chave);
+      atualizarPreVisual();
+    } else {
+      ilustRf = chave;
+      if (chave) fotoRf = "";
+      montarPicker("pickerRf", chave);
+      atualizarPreVisualRf();
+    }
+    return;
+  }
+  const passo = e.target.closest("[data-passo]");
+  if (passo){ alternarPasso(Number(passo.dataset.passo)); return; }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const passo = e.target.closest && e.target.closest("[data-passo]");
+  if (passo){ e.preventDefault(); alternarPasso(Number(passo.dataset.passo)); }
+});
+
+$("quadroCrianca").addEventListener("click", () => {
+  const a = acharAcao(perfil().quadro.agora);
+  if (a) falar("Agora, " + a.titulo);
+});
+
+/* ============ instalação no dispositivo ============ */
+try {
+  const manifesto = {
+    name: "Caminho da Conquista",
+    short_name: "Conquista",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#F6FAFC",
+    theme_color: "#0E6FA3",
+    icons: [{
+      src: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0E6FA3"/><path d="M96 368 L256 144 L416 368 Z" fill="#B5D56A"/><circle cx="256" cy="192" r="48" fill="#FBBC2E"/></svg>'),
+      sizes: "512x512",
+      type: "image/svg+xml",
+      purpose: "any"
+    }]
+  };
+  const elo = document.createElement("link");
+  elo.rel = "manifest";
+  elo.href = URL.createObjectURL(new Blob([JSON.stringify(manifesto)], { type: "application/manifest+json" }));
+  document.head.appendChild(elo);
+} catch(e){}
+
+/* ============ início ============ */
+pintarTudo();
+trocarModoTimer("regressivo");
+</script>
+</body>
+</html>
